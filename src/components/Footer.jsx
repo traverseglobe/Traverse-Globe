@@ -65,7 +65,7 @@ const Footer = () => {
                   <span className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center">
                     <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
                   </span>
-                  WhatsApp us in Hindi or Arabic
+                  WhatsApp Us
                 </a>
               )}
 
