@@ -40,17 +40,16 @@ export default function BrochureBanner() {
 
     setStatus('loading');
     try {
-      const sheetUrl = import.meta.env?.VITE_GOOGLE_SHEETS_WEBHOOK_URL;
-      await fetch(sheetUrl || '/api/lead-webhook', {
+      const leadUrl = (import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook').trim();
+      await fetch(leadUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': leadUrl.startsWith('/') ? 'application/json' : 'text/plain;charset=UTF-8' },
         body: JSON.stringify({
           phone,
           request: 'Dubai brochure',
           timestamp: new Date().toISOString(),
           source: 'brochure-banner',
         }),
-        mode: sheetUrl ? 'no-cors' : 'cors',
       }).catch(() => null);
     } finally {
       setStatus('success');

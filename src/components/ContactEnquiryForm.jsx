@@ -53,12 +53,11 @@ export default function ContactEnquiryForm() {
 
     setStatus('loading');
     try {
-      const sheetUrl = import.meta.env?.VITE_GOOGLE_SHEETS_WEBHOOK_URL;
-      await fetch(sheetUrl || '/api/lead-webhook', {
+      const leadUrl = (import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook').trim();
+      await fetch(leadUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': leadUrl.startsWith('/') ? 'application/json' : 'text/plain;charset=UTF-8' },
         body: JSON.stringify({ ...form, timestamp: new Date().toISOString(), source: 'contact-page-form' }),
-        mode: sheetUrl ? 'no-cors' : 'cors',
       }).catch(() => null);
     } finally {
       // WhatsApp is the real hand-off, so a webhook failure must never block it.
