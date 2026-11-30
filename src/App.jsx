@@ -9,6 +9,7 @@ import AestheticBackground from './components/magicui/AestheticBackground';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import RouteSeo from './components/RouteSeo';
 import Home from './pages/Home';
 
 // Lazy load non-critical components
@@ -87,6 +88,7 @@ function App() {
       <ErrorBoundary>
       <SmoothScroll>
       <ScrollToTop />
+      <RouteSeo />
       <div className="min-h-screen bg-transparent overflow-x-hidden relative">
         <AestheticBackground />
         <Header />

@@ -38,6 +38,10 @@ async function main() {
   await build({
     root: ROOT,
     logLevel: 'warn',
+    // react-helmet-async is CommonJS; bundling it into the SSR output lets Vite
+    // resolve its named exports (Helmet/HelmetProvider) instead of Node failing
+    // on the CJS→ESM interop at import time.
+    ssr: { noExternal: ['react-helmet-async'] },
     build: {
       ssr: 'src/entry-server.jsx',
       outDir: SSR_OUT,
@@ -48,7 +52,7 @@ async function main() {
   });
 
   const { render } = await import(pathToFileURL(path.join(SSR_OUT, 'entry-server.mjs')).href);
-  const appHtml = render('/');
+  const { html: appHtml, helmet } = render('/');
 
   // Cheap sanity check that the hero really rendered rather than an error boundary.
   if (!/<h1[\s>]/.test(appHtml) || !appHtml.includes('travel partner')) {
@@ -56,10 +60,29 @@ async function main() {
   }
 
   const root = `<!--app-root--><div id="root" data-prerendered>${appHtml}</div><!--/app-root-->`;
-  await writeFile(DIST_HTML, shell.replace(MARKERS, () => root));
+  let outputHtml = shell.replace(MARKERS, () => root);
+
+  // Inject the homepage's per-page <head> tags (title/description/canonical/OG)
+  // from <Seo> so the raw HTML carries them, not just the JS-rendered page. The
+  // static <title> and <meta description> are removed first to avoid duplicates.
+  if (helmet) {
+    const headTags = [helmet.title, helmet.meta, helmet.link]
+      .filter(Boolean)
+      .map((t) => t.toString().trim())
+      .filter(Boolean)
+      .join('\n    ');
+    if (headTags) {
+      outputHtml = outputHtml
+        .replace(/\s*<title>[\s\S]*?<\/title>/i, '')
+        .replace(/\s*<meta\s+name="description"[^>]*>/i, '')
+        .replace('</head>', `    ${headTags}\n  </head>`);
+    }
+  }
+
+  await writeFile(DIST_HTML, outputHtml);
 
   const kb = (Buffer.byteLength(appHtml) / 1024).toFixed(1);
-  console.log(`prerender: homepage header + hero written to dist/index.html (${kb} KB of HTML)`);
+  console.log(`prerender: homepage header + hero + head tags written to dist/index.html (${kb} KB of HTML)`);
 }
 
 try {
