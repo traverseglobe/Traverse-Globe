@@ -48,17 +48,7 @@ import HighlightsList from '../../components/revamp/HighlightsList';
 import ItineraryTimeline from '../../components/revamp/ItineraryTimeline';
 import ImageWithFallback from '../../components/revamp/ImageWithFallback';
 import { SkeletonDetail } from '../../components/revamp/Skeletons';
-
-const DEFAULT_LEAD_API_PATH = '/api/lead-webhook';
-
-function isSameOriginUrl(url) {
-  try {
-    const resolved = new URL(url, window.location.origin);
-    return resolved.origin === window.location.origin;
-  } catch {
-    return false;
-  }
-}
+import { submitLead } from '@/lib/submitLead';
 
 function buildLeadMessage(p) {
   return [
@@ -222,13 +212,15 @@ export default function DestinationDetail() {
     };
 
     try {
-      const leadEndpoint = (import.meta.env.VITE_LEAD_WEBHOOK_URL || DEFAULT_LEAD_API_PATH).trim();
-      const sameOrigin = isSameOriginUrl(leadEndpoint);
-      const response = await fetch(leadEndpoint, sameOrigin
-        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(leadPayload) }
-        : { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(leadPayload) }
-      );
-      if (!response.ok) throw new Error('Submit failed');
+      const result = await submitLead('destination-detail', {
+        name: trimmedName,
+        phone: `+91${trimmedMobile}`,
+        email: trimmedEmail,
+        package: detail?.title || 'General Travel Enquiry',
+        travelDate,
+        travelers: `${adults + childrenCount} travellers (${adults} adult, ${childrenCount} child)`,
+      });
+      if (!result.ok) throw new Error('Submit failed');
       setSubmitMessage("Request received! Our team will contact you within 24 hours.");
       setFullName(''); setMobile(''); setEmail('');
     } catch {

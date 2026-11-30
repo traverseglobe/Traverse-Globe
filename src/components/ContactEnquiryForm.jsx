@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, Loader2, Phone } from 'lucide-react';
 import WhatsAppIcon from './icons/WhatsAppIcon';
 import { companyInfo } from '../data/companyInfo';
+import { submitLead } from '@/lib/submitLead';
 import { cn } from '@/lib/utils';
 
 /**
@@ -53,12 +54,14 @@ export default function ContactEnquiryForm() {
 
     setStatus('loading');
     try {
-      const leadUrl = (import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook').trim();
-      await fetch(leadUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': leadUrl.startsWith('/') ? 'application/json' : 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ ...form, timestamp: new Date().toISOString(), source: 'contact-page-form' }),
-      }).catch(() => null);
+      await submitLead('contact-page', {
+        name: form.name,
+        phone: form.phone,
+        email: form.email,
+        budget: form.budget,
+        travelers: form.travelers,
+        message: form.message,
+      });
     } finally {
       // WhatsApp is the real hand-off, so a webhook failure must never block it.
       setStatus('success');

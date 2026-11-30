@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, Download, FileText, Loader2 } from 'lucide-react';
 import WhatsAppIcon from '../icons/WhatsAppIcon';
 import { companyInfo } from '../../data/companyInfo';
+import { submitLead } from '@/lib/submitLead';
 import ImageWithFallback from './ImageWithFallback';
 import { cn } from '@/lib/utils';
 import ShimmerButton from '../magicui/ShimmerButton';
@@ -40,17 +41,10 @@ export default function BrochureBanner() {
 
     setStatus('loading');
     try {
-      const leadUrl = (import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook').trim();
-      await fetch(leadUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': leadUrl.startsWith('/') ? 'application/json' : 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({
-          phone,
-          request: 'Dubai brochure',
-          timestamp: new Date().toISOString(),
-          source: 'brochure-banner',
-        }),
-      }).catch(() => null);
+      await submitLead('brochure-banner', {
+        phone,
+        message: 'Requested the free Dubai itinerary guide',
+      });
     } finally {
       setStatus('success');
     }

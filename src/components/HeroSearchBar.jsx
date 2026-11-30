@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, Check, CheckCircle2, ChevronDown, Loader2, Us
 import { motion } from 'framer-motion';
 import WhatsAppIcon from './icons/WhatsAppIcon';
 import { companyInfo } from '../data/companyInfo';
+import { submitLead } from '@/lib/submitLead';
 import { cn } from '@/lib/utils';
 import ShimmerButton from './magicui/ShimmerButton';
 
@@ -300,12 +301,13 @@ export default function HeroSearchBar() {
 
     setStatus('loading');
     try {
-      const leadUrl = (import.meta.env.VITE_LEAD_WEBHOOK_URL || '/api/lead-webhook').trim();
-      await fetch(leadUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': leadUrl.startsWith('/') ? 'application/json' : 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ ...form, timestamp: new Date().toISOString(), source: 'hero-search-bar' }),
-      }).catch(() => null);
+      await submitLead('hero-search-bar', {
+        name: form.name,
+        phone: form.phone,
+        budget: form.budget,
+        travelDate: form.month,
+        travelers: form.travelers,
+      });
     } finally {
       // The WhatsApp hand-off is the real conversion, so never block on the webhook.
       setStatus('success');

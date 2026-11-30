@@ -5,9 +5,8 @@ import { Button } from '@/components/ui/button';
 import WhatsAppIcon from '@/components/icons/WhatsAppIcon';
 import { cn } from '@/lib/utils';
 import { trackQuoteClick } from '@/lib/analytics';
+import { submitLead } from '@/lib/submitLead';
 import { companyInfo } from '../data/companyInfo';
-
-const DEFAULT_LEAD_API_PATH = '/api/lead-webhook';
 
 function buildLeadMessage(leadPayload) {
   return [
@@ -20,15 +19,6 @@ function buildLeadMessage(leadPayload) {
     `Travelers: ${leadPayload.travelers.total} (Adult: ${leadPayload.travelers.adult}, Child: ${leadPayload.travelers.child}, Infant: ${leadPayload.travelers.infant})`,
     `Page: ${leadPayload.page.url}`,
   ].join('\n');
-}
-
-function isSameOriginUrl(url) {
-  try {
-    const resolved = new URL(url, window.location.origin);
-    return resolved.origin === window.location.origin;
-  } catch {
-    return false;
-  }
 }
 
 export default function BookingModal({ open, onClose, packageName, packageId, basePrice }) {
@@ -121,28 +111,15 @@ export default function BookingModal({ open, onClose, packageName, packageId, ba
     setIsSubmitting(true);
 
     try {
-      const leadEndpoint = (import.meta.env.VITE_LEAD_WEBHOOK_URL || DEFAULT_LEAD_API_PATH).trim();
-      const leadPayload = buildPayload();
+      const result = await submitLead('booking-modal', {
+        name: fullName,
+        phone: `+91${mobile}`,
+        email,
+        package: effectivePackageName,
+        travelers: `${totalTravelers} travellers (${adult} adult, ${child} child, ${infant} infant)`,
+      });
 
-      const sameOrigin = isSameOriginUrl(leadEndpoint);
-      const response = await fetch(leadEndpoint, sameOrigin
-        ? {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(leadPayload),
-          }
-        : {
-            method: 'POST',
-            // Use a CORS-safelisted content type to skip preflight on webhook endpoints.
-            headers: {
-              'Content-Type': 'text/plain;charset=UTF-8',
-            },
-            body: JSON.stringify(leadPayload),
-          });
-
-      if (!response.ok) {
+      if (!result.ok) {
         throw new Error('Failed to submit enquiry');
       }
 
