@@ -19,7 +19,7 @@
 
 // The production Google Apps Script Web App that appends each lead to the sheet.
 const DEFAULT_SHEET_WEBHOOK =
-  'https://script.google.com/macros/s/AKfycbw9iC9DTxEBBL-w_iUsWIJnKJONAnXpGlIPm0HDJusoEjwgG5H_MtUDWYkloS1r_URO/exec';
+  'https://script.google.com/macros/s/AKfycbxAnM5s4b1tPGxduVMBtp1uWEPyRLxx8gt3pBF3IUpeM8H-GcZLyO9GWhX6Kn0Dv3Fe/exec';
 
 // Single source of truth for where leads go. An env var can override the default
 // (handy to point dev/staging at a throwaway sheet) but is not required.
