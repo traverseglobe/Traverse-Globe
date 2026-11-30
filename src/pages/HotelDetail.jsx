@@ -13,6 +13,7 @@ import Kicker from '../components/revamp/Kicker';
 import ImageWithFallback from '../components/revamp/ImageWithFallback';
 import { SkeletonDetail } from '../components/revamp/Skeletons';
 import { submitLead } from '@/lib/submitLead';
+import Seo from '@/components/Seo';
 
 function buildLeadMessage(p) {
   return [
@@ -282,6 +283,11 @@ export default function HotelDetail() {
 
   return (
     <div className="min-h-screen bg-transparent pt-16 md:pt-20 pb-24 lg:pb-10">
+      <Seo
+        title={`${hotel?.name || 'Hotel'}${hotel?.city ? ` — ${hotel.city}` : ''}`}
+        description={hotel?.description || `Book ${hotel?.name || 'this hotel'}${hotel?.city ? ` in ${hotel.city}` : ''} with Traverse Globe — verified amenities, transparent rates and on-ground support.`}
+        type="product"
+      />
       {/* ---------- Hero with overlay title (compact) ---------- */}
       <section className="relative">
         <div className="relative h-[340px] md:h-[420px] lg:h-[460px] overflow-hidden bg-brand-canvas-2">

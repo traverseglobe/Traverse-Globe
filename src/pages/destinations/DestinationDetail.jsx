@@ -49,6 +49,7 @@ import ItineraryTimeline from '../../components/revamp/ItineraryTimeline';
 import ImageWithFallback from '../../components/revamp/ImageWithFallback';
 import { SkeletonDetail } from '../../components/revamp/Skeletons';
 import { submitLead } from '@/lib/submitLead';
+import Seo from '@/components/Seo';
 
 function buildLeadMessage(p) {
   return [
@@ -304,6 +305,11 @@ export default function DestinationDetail() {
 
   return (
     <div className="min-h-screen bg-transparent pt-16 md:pt-20 pb-24 lg:pb-10">
+      <Seo
+        title={detail?.title}
+        description={detail?.overview || `${detail?.title || 'Holiday package'}${detail?.duration ? ` — ${detail.duration}` : ''} with a day-wise itinerary, inclusions and on-ground support from Traverse Globe.`}
+        type="product"
+      />
       {/* ---------- Hero with overlay title (compact) ---------- */}
       <section className="relative">
         <div className="relative h-[340px] md:h-[420px] lg:h-[460px] overflow-hidden bg-brand-canvas-2">

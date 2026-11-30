@@ -16,6 +16,7 @@ import MobileBookingBar from '../components/revamp/MobileBookingBar';
 import ScrollToast from '../components/revamp/ScrollToast';
 import PackageCard from '../components/PackageCard';
 import { SkeletonDetail } from '../components/revamp/Skeletons';
+import Seo from '@/components/Seo';
 import { Badge } from '@/components/ui/badge';
 import { trackPackageView } from '../lib/analytics';
 
@@ -56,10 +57,7 @@ export default function PackageDetail() {
     return [...new Set(list)];
   }, [pkg]);
 
-  useEffect(() => {
-    if (!pkg) return;
-    document.title = `${pkg.title} · Traverse Globe`;
-  }, [pkg]);
+  // Title/description are set per-page by <Seo> below (react-helmet-async).
 
   // Funnel step 1: Viewed Package. Fires once per distinct package (keyed on _id).
   useEffect(() => {
@@ -118,6 +116,11 @@ export default function PackageDetail() {
 
   return (
     <div className="pb-24 lg:pb-16">
+      <Seo
+        title={pkg.title}
+        description={pkg.overview || `${pkg.title}${pkg.duration ? ` — ${pkg.duration}` : ''} holiday package with a day-wise itinerary, inclusions and on-ground support from Traverse Globe.`}
+        type="product"
+      />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Breadcrumbs */}

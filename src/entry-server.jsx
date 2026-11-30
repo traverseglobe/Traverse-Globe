@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
+import { HelmetProvider } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App.jsx';
 
@@ -14,13 +15,19 @@ import App from './App.jsx';
  */
 export function render(url) {
   const queryClient = new QueryClient();
-  return renderToString(
+  const helmetContext = {};
+  const html = renderToString(
     <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <StaticRouter location={url}>
-          <App />
-        </StaticRouter>
-      </QueryClientProvider>
+      <HelmetProvider context={helmetContext}>
+        <QueryClientProvider client={queryClient}>
+          <StaticRouter location={url}>
+            <App />
+          </StaticRouter>
+        </QueryClientProvider>
+      </HelmetProvider>
     </StrictMode>
   );
+  // helmetContext.helmet is populated during render; its pieces stringify to the
+  // <title>/<meta>/<link> tags scripts/prerender.mjs injects into <head>.
+  return { html, helmet: helmetContext.helmet };
 }
