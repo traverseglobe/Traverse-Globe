@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --orange: #FF5B04;
+      --dark: #0f172a;
+      --slate: #475569;
+      --light: #f8fafc;
+      --border: #e2e8f0;
+      --teal: #075056;
+      --green: #16a34a;
+      --radius: 12px;
+    }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--light); color: var(--dark); line-height: 1.5; }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+    /* Layout */
+    .header { background: var(--dark); color: #fff; padding: 16px 24px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 50; }
+    .header h1 { font-size: 20px; font-weight: 700; }
+    .header .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 16px; display: grid; grid-template-columns: 1fr 360px; gap: 24px; }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+
+    /* Cards / Sections */
+    .card { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); padding: 24px; margin-bottom: 20px; }
+    .card h2 { font-size: 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .card h2 .num { background: var(--orange); color: #fff; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; }
+
+    /* Form elements */
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--slate); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; transition: border-color 0.15s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(255,91,4,0.1); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 14px; }
+
+    /* Star filter pills */
+    .pills { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .pill { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s; }
+    .pill:hover { border-color: var(--orange); }
+    .pill.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+    /* Selectable items (hotels, activities) */
+    .item-grid { display: grid; gap: 10px; }
+    .item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; transition: all 0.15s; display: flex; justify-content: space-between; align-items: center; }
+    .item:hover { border-color: var(--orange); background: #fff8f5; }
+    .item.selected { border-color: var(--orange); background: #fff1eb; box-shadow: 0 0 0 2px rgba(255,91,4,0.15); }
+    .item-name { font-weight: 600; font-size: 14px; }
+    .item-detail { font-size: 12px; color: var(--slate); margin-top: 2px; }
+    .item-price { font-weight: 700; color: var(--orange); white-space: nowrap; font-size: 15px; }
+
+    /* Checkbox items (activities) */
+    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.15s; }
+    .check-item:hover { border-color: var(--teal); background: #f0fdfa; }
+    .check-item.checked { border-color: var(--teal); background: #f0fdfa; }
+    .check-item input[type=checkbox] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--teal); flex-shrink: 0; }
+    .check-item .info { flex: 1; }
+    .check-item .price { font-weight: 700; color: var(--teal); white-space: nowrap; }
+
+    /* Qty spinner */
+    .qty-wrap { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; }
+    .qty-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; }
+    .qty-btn:hover { background: var(--light); }
+    .qty-val { font-weight: 600; min-width: 20px; text-align: center; font-size: 14px; }
+
+    /* Sidebar summary */
+    .sidebar { position: sticky; top: 80px; align-self: start; }
+    .summary { background: #fff; border: 2px solid var(--orange); border-radius: var(--radius); padding: 24px; }
+    .summary h3 { font-size: 16px; margin-bottom: 14px; }
+    .summary-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
+    .summary-row:last-of-type { border-bottom: none; }
+    .summary-total { display: flex; justify-content: space-between; padding: 14px 0 0; margin-top: 8px; border-top: 2px solid var(--dark); font-size: 18px; font-weight: 700; }
+    .summary-total .amount { color: var(--orange); }
+    .per-person { font-size: 12px; color: var(--slate); text-align: right; margin-top: 2px; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; font-family: inherit; }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: #e65200; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline { background: #fff; color: var(--dark); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--dark); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 24px; right: 24px; padding: 14px 24px; border-radius: 10px; color: #fff; font-weight: 500; font-size: 14px; z-index: 100; transform: translateY(80px); opacity: 0; transition: all 0.3s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: var(--green); }
+    .toast.error { background: #dc2626; }
+
+    /* Loading */
+    .loading { text-align: center; padding: 60px 20px; }
+    .spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--orange); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 16px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Notes */
+    .note { font-size: 12px; color: var(--slate); margin-top: 4px; }
+    .empty { padding: 20px; text-align: center; color: var(--slate); font-size: 14px; border: 1px dashed var(--border); border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="dot"></div>
+  <h1>Traverse Globe — Itinerary Generator</h1>
+</div>
+
+<div id="loading" class="loading">
+  <div class="spinner"></div>
+  <div style="font-weight:500">Loading pricing data from Google Sheet...</div>
+</div>
+
+<div id="app" class="container" style="display:none">
+  <!-- LEFT COLUMN: Form -->
+  <div class="form-col">
+
+    <!-- 1. Customer Info -->
+    <div class="card">
+      <h2><span class="num">1</span> Customer Details</h2>
+      <div class="row">
+        <div class="field">
+          <label for="custName">Full Name *</label>
+          <input id="custName" placeholder="e.g. Rahul Sharma">
+        </div>
+        <div class="field">
+          <label for="custPhone">Phone (with country code)</label>
+          <input id="custPhone" placeholder="e.g. 9198XXXXXXXX">
+        </div>
+      </div>
+      <div class="field">
+        <label for="custEmail">Email</label>
+        <input id="custEmail" type="email" placeholder="e.g. rahul@example.com">
+      </div>
+    </div>
+
+    <!-- 2. Trip Details -->
+    <div class="card">
+      <h2><span class="num">2</span> Trip Details</h2>
+      <div class="row3">
+        <div class="field">
+          <label for="destination">Destination</label>
+          <select id="destination"><option value="Dubai">Dubai</option></select>
+        </div>
+        <div class="field">
+          <label for="checkin">Check-in Date</label>
+          <input id="checkin" type="date">
+        </div>
+        <div class="field">
+          <label for="nights">Number of Nights</label>
+          <input id="nights" type="number" min="1" max="30" value="4">
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="adults">Adults</label>
+          <input id="adults" type="number" min="1" max="20" value="2">
+        </div>
+        <div class="field">
+          <label for="children">Children</label>
+          <input id="children" type="number" min="0" max="10" value="0">
+        </div>
+        <div class="field">
+          <label for="rooms">Rooms</label>
+          <input id="rooms" type="number" min="1" max="10" value="1">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Hotel -->
+    <div class="card">
+      <h2><span class="num">3</span> Hotel Selection</h2>
+      <label style="margin-bottom:8px">Filter by Category</label>
+      <div class="pills" id="starFilter"></div>
+      <div class="item-grid" id="hotelList"></div>
+    </div>
+
+    <!-- 4. Activities -->
+    <div class="card">
+      <h2><span class="num">4</span> Activities & Excursions</h2>
+      <div class="item-grid" id="activityList"></div>
+    </div>
+
+    <!-- 5. Flights -->
+    <div class="card">
+      <h2><span class="num">5</span> Flights <span style="font-family:Inter,sans-serif;font-size:12px;font-weight:400;color:var(--slate)">(optional)</span></h2>
+      <div class="item-grid" id="flightList"></div>
+    </div>
+
+    <!-- 6. Visa -->
+    <div class="card">
+      <h2><span class="num">6</span> Visa <span style="font-family:Inter,sans-serif;font-size:12px;font-weight:400;color:var(--slate)">(optional)</span></h2>
+      <div class="item-grid" id="visaList"></div>
+    </div>
+
+    <!-- 7. Transfers -->
+    <div class="card">
+      <h2><span class="num">7</span> Transfers <span style="font-family:Inter,sans-serif;font-size:12px;font-weight:400;color:var(--slate)">(optional)</span></h2>
+      <div class="item-grid" id="transferList"></div>
+    </div>
+
+    <!-- 8. Custom Notes -->
+    <div class="card">
+      <h2><span class="num">8</span> Additional Notes</h2>
+      <div class="field">
+        <textarea id="notes" rows="3" placeholder="Any special requests, meal preferences, etc."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Sticky summary + actions -->
+  <div class="sidebar">
+    <div class="summary">
+      <h3>Price Summary</h3>
+      <div id="summaryRows"></div>
+      <div class="summary-total">
+        <span>Grand Total</span>
+        <span class="amount" id="grandTotal">&#8377; 0</span>
+      </div>
+      <div class="per-person" id="perPerson"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" style="flex:1" onclick="downloadPdf()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Download PDF
+      </button>
+      <button class="btn btn-dark" style="flex:1" onclick="sendViaEmail()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+        Send Email
+      </button>
+      <button class="btn btn-green" style="flex:1" onclick="sendViaWhatsApp()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.832-1.438A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.96 7.96 0 01-4.11-1.14l-.29-.174-3.01.79.8-2.93-.19-.3A7.96 7.96 0 014 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg>
+        WhatsApp
+      </button>
+    </div>
+    <p class="note" style="margin-top:10px; text-align:center">PDF is generated in your browser. Email is sent from your Gmail.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================== */
+/*  STATE                                                              */
+/* ================================================================== */
+var DATA = {};
+var state = {
+  selectedHotel: null,
+  selectedActivities: {},   // id -> { item, qty }
+  selectedFlight: null,
+  selectedVisa: null,
+  selectedTransfer: null,
+  starFilter: 'All'
+};
+
+/* ================================================================== */
+/*  BOOT                                                               */
+/* ================================================================== */
+google.script.run
+  .withSuccessHandler(function (d) {
+    DATA = d;
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display = 'grid';
+    renderAll();
+  })
+  .withFailureHandler(function (e) {
+    document.getElementById('loading').innerHTML =
+      '<p style="color:#dc2626;font-weight:600">Failed to load data: ' + e.message +
+      '</p><p style="margin-top:8px">Make sure the Sheet ID is set in Code.gs and the sheet tabs exist.</p>';
+  })
+  .getAllData();
+
+/* set today as default check-in */
+document.getElementById('checkin').valueAsDate = new Date();
+
+/* recalculate on trip detail changes */
+['nights','adults','children','rooms'].forEach(function(id) {
+  document.getElementById(id).addEventListener('input', function() { updateSummary(); });
+});
+
+/* ================================================================== */
+/*  RENDER                                                             */
+/* ================================================================== */
+function renderAll() {
+  renderStarFilter();
+  renderHotels();
+  renderActivities();
+  renderFlights();
+  renderVisa();
+  renderTransfers();
+  renderDestinations();
+  updateSummary();
+}
+
+function renderDestinations() {
+  var sel = document.getElementById('destination');
+  var cities = {};
+  (DATA.hotels || []).forEach(function(h) { if (h.City) cities[h.City] = true; });
+  (DATA.activities || []).forEach(function(a) { if (a.City) cities[a.City] = true; });
+  var opts = Object.keys(cities);
+  if (opts.length > 0) {
+    sel.innerHTML = opts.map(function(c) {
+      return '<option value="' + esc(c) + '">' + esc(c) + '</option>';
+    }).join('');
+  }
+}
+
+/* Star filter */
+function renderStarFilter() {
+  var ratings = ['All'];
+  var seen = {};
+  (DATA.hotels || []).forEach(function(h) {
+    var r = String(h['Star Rating'] || h['Stars'] || '').trim();
+    if (r && !seen[r]) { seen[r] = true; ratings.push(r); }
+  });
+  ratings.sort(function(a,b) { return a === 'All' ? -1 : b === 'All' ? 1 : a-b; });
+  var wrap = document.getElementById('starFilter');
+  wrap.innerHTML = ratings.map(function(r) {
+    return '<div class="pill' + (state.starFilter === r ? ' active' : '') +
+           '" onclick="filterStar(\'' + esc(r) + '\')">' +
+           (r === 'All' ? 'All' : r + ' Star') + '</div>';
+  }).join('');
+}
+
+function filterStar(r) {
+  state.starFilter = r;
+  renderStarFilter();
+  renderHotels();
+}
+
+/* Hotels */
+function renderHotels() {
+  var list = (DATA.hotels || []).filter(function(h) {
+    if (state.starFilter === 'All') return true;
+    return String(h['Star Rating'] || h['Stars'] || '') === state.starFilter;
+  });
+  var wrap = document.getElementById('hotelList');
+  if (!list.length) { wrap.innerHTML = '<div class="empty">No hotels found. Add rows to the Hotels sheet.</div>'; return; }
+  wrap.innerHTML = list.map(function(h, i) {
+    var id = 'hotel_' + i;
+    var sel = state.selectedHotel && state.selectedHotel._id === id;
+    var stars = h['Star Rating'] || h['Stars'] || '';
+    var price = Number(h['Price Per Night'] || h['Price'] || 0);
+    return '<div class="item' + (sel ? ' selected' : '') + '" onclick="selectHotel(\'' + id + '\',' + i + ')">' +
+      '<div><div class="item-name">' + esc(h['Hotel Name'] || h['Name'] || 'Unnamed') + '</div>' +
+      '<div class="item-detail">' + (stars ? stars + ' Star' : '') +
+      (h['Room Type'] ? ' &middot; ' + esc(h['Room Type']) : '') +
+      (h['Breakfast'] ? ' &middot; Breakfast included' : '') +
+      '</div></div>' +
+      '<div class="item-price">&#8377; ' + fmt(price) + '<div class="item-detail" style="text-align:right">per night</div></div>' +
+      '</div>';
+  }).join('');
+}
+
+function selectHotel(id, idx) {
+  var list = (DATA.hotels || []).filter(function(h) {
+    if (state.starFilter === 'All') return true;
+    return String(h['Star Rating'] || h['Stars'] || '') === state.starFilter;
+  });
+  var h = list[idx];
+  if (state.selectedHotel && state.selectedHotel._id === id) { state.selectedHotel = null; }
+  else { state.selectedHotel = Object.assign({}, h, { _id: id }); }
+  renderHotels();
+  updateSummary();
+}
+
+/* Activities */
+function renderActivities() {
+  var list = DATA.activities || [];
+  var wrap = document.getElementById('activityList');
+  if (!list.length) { wrap.innerHTML = '<div class="empty">No activities found. Add rows to the Activities sheet.</div>'; return; }
+  wrap.innerHTML = list.map(function(a, i) {
+    var id = 'act_' + i;
+    var sel = !!state.selectedActivities[id];
+    var qty = sel ? state.selectedActivities[id].qty : 1;
+    var price = Number(a['Price Per Person'] || a['Price'] || 0);
+    return '<div class="check-item' + (sel ? ' checked' : '') + '">' +
+      '<input type="checkbox"' + (sel ? ' checked' : '') + ' onchange="toggleActivity(\'' + id + '\',' + i + ',this.checked)">' +
+      '<div class="info" onclick="toggleActivity(\'' + id + '\',' + i + ',' + !sel + ')">' +
+        '<div style="font-weight:600;font-size:14px">' + esc(a['Activity Name'] || a['Name'] || 'Unnamed') + '</div>' +
+        '<div style="font-size:12px;color:var(--slate)">' +
+          (a['Duration'] ? a['Duration'] + '' : '') +
+          (a['Category'] ? ' &middot; ' + esc(a['Category']) : '') +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        '<div class="price">&#8377; ' + fmt(price) + '</div>' +
+        (sel ? '<div class="qty-wrap">' +
+          '<button class="qty-btn" onclick="actQty(\'' + id + '\',-1)">−</button>' +
+          '<span class="qty-val">' + qty + '</span>' +
+          '<button class="qty-btn" onclick="actQty(\'' + id + '\',1)">+</button>' +
+        '</div>' : '') +
+      '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function toggleActivity(id, idx, checked) {
+  if (checked) {
+    state.selectedActivities[id] = { item: DATA.activities[idx], qty: parseInt(document.getElementById('adults').value) || 1 };
+  } else {
+    delete state.selectedActivities[id];
+  }
+  renderActivities();
+  updateSummary();
+}
+
+function actQty(id, delta) {
+  if (!state.selectedActivities[id]) return;
+  state.selectedActivities[id].qty = Math.max(1, state.selectedActivities[id].qty + delta);
+  renderActivities();
+  updateSummary();
+}
+
+/* Flights */
+function renderFlights() {
+  var list = DATA.flights || [];
+  var wrap = document.getElementById('flightList');
+  if (!list.length) { wrap.innerHTML = '<div class="empty">No flights found. Add rows to the Flights sheet.</div>'; return; }
+  wrap.innerHTML = list.map(function(f, i) {
+    var id = 'fl_' + i;
+    var sel = state.selectedFlight && state.selectedFlight._id === id;
+    var price = Number(f['Price Per Person'] || f['Price'] || 0);
+    return '<div class="item' + (sel ? ' selected' : '') + '" onclick="selectFlight(\'' + id + '\',' + i + ')">' +
+      '<div><div class="item-name">' + esc(f['Airline'] || 'Flight') + '</div>' +
+      '<div class="item-detail">' + esc(f['From'] || '') + ' → ' + esc(f['To'] || '') +
+      (f['Class'] ? ' &middot; ' + esc(f['Class']) : '') +
+      (f['Duration'] ? ' &middot; ' + esc(f['Duration']) : '') +
+      '</div></div>' +
+      '<div class="item-price">&#8377; ' + fmt(price) + '<div class="item-detail" style="text-align:right">per person</div></div>' +
+      '</div>';
+  }).join('');
+}
+
+function selectFlight(id, idx) {
+  if (state.selectedFlight && state.selectedFlight._id === id) { state.selectedFlight = null; }
+  else { state.selectedFlight = Object.assign({}, DATA.flights[idx], { _id: id }); }
+  renderFlights();
+  updateSummary();
+}
+
+/* Visa */
+function renderVisa() {
+  var list = DATA.visa || [];
+  var wrap = document.getElementById('visaList');
+  if (!list.length) { wrap.innerHTML = '<div class="empty">No visa options. Add rows to the Visa sheet.</div>'; return; }
+  wrap.innerHTML = list.map(function(v, i) {
+    var id = 'vi_' + i;
+    var sel = state.selectedVisa && state.selectedVisa._id === id;
+    var price = Number(v['Price Per Person'] || v['Price'] || 0);
+    return '<div class="item' + (sel ? ' selected' : '') + '" onclick="selectVisa(\'' + id + '\',' + i + ')">' +
+      '<div><div class="item-name">' + esc(v['Visa Type'] || v['Type'] || 'Visa') + '</div>' +
+      '<div class="item-detail">' + esc(v['Country'] || '') +
+      (v['Processing Time'] ? ' &middot; ' + esc(v['Processing Time']) : '') +
+      '</div></div>' +
+      '<div class="item-price">&#8377; ' + fmt(price) + '<div class="item-detail" style="text-align:right">per person</div></div>' +
+      '</div>';
+  }).join('');
+}
+
+function selectVisa(id, idx) {
+  if (state.selectedVisa && state.selectedVisa._id === id) { state.selectedVisa = null; }
+  else { state.selectedVisa = Object.assign({}, DATA.visa[idx], { _id: id }); }
+  renderVisa();
+  updateSummary();
+}
+
+/* Transfers */
+function renderTransfers() {
+  var list = DATA.transfers || [];
+  var wrap = document.getElementById('transferList');
+  if (!list.length) { wrap.innerHTML = '<div class="empty">No transfers. Add rows to the Transfers sheet.</div>'; return; }
+  wrap.innerHTML = list.map(function(t, i) {
+    var id = 'tr_' + i;
+    var sel = state.selectedTransfer && state.selectedTransfer._id === id;
+    var price = Number(t['Price'] || 0);
+    return '<div class="item' + (sel ? ' selected' : '') + '" onclick="selectTransfer(\'' + id + '\',' + i + ')">' +
+      '<div><div class="item-name">' + esc(t['Transfer Type'] || t['Type'] || 'Transfer') + '</div>' +
+      '<div class="item-detail">' + esc(t['Vehicle'] || '') +
+      (t['Capacity'] ? ' &middot; Up to ' + t['Capacity'] + ' pax' : '') +
+      '</div></div>' +
+      '<div class="item-price">&#8377; ' + fmt(price) + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function selectTransfer(id, idx) {
+  if (state.selectedTransfer && state.selectedTransfer._id === id) { state.selectedTransfer = null; }
+  else { state.selectedTransfer = Object.assign({}, DATA.transfers[idx], { _id: id }); }
+  renderTransfers();
+  updateSummary();
+}
+
+/* ================================================================== */
+/*  PRICE CALCULATION                                                  */
+/* ================================================================== */
+function calcBreakdown() {
+  var nights = parseInt(document.getElementById('nights').value) || 1;
+  var adults = parseInt(document.getElementById('adults').value) || 1;
+  var children = parseInt(document.getElementById('children').value) || 0;
+  var rooms = parseInt(document.getElementById('rooms').value) || 1;
+  var pax = adults + children;
+
+  var lines = [];
+  var total = 0;
+
+  // Hotel
+  if (state.selectedHotel) {
+    var hPrice = Number(state.selectedHotel['Price Per Night'] || state.selectedHotel['Price'] || 0);
+    var hTotal = hPrice * nights * rooms;
+    lines.push({ label: (state.selectedHotel['Hotel Name'] || 'Hotel') + ' (' + nights + 'N × ' + rooms + 'R)', amount: hTotal });
+    total += hTotal;
+  }
+
+  // Activities
+  Object.keys(state.selectedActivities).forEach(function(id) {
+    var entry = state.selectedActivities[id];
+    var aPrice = Number(entry.item['Price Per Person'] || entry.item['Price'] || 0);
+    var aTotal = aPrice * entry.qty;
+    lines.push({ label: (entry.item['Activity Name'] || entry.item['Name'] || 'Activity') + ' × ' + entry.qty, amount: aTotal });
+    total += aTotal;
+  });
+
+  // Flight
+  if (state.selectedFlight) {
+    var fPrice = Number(state.selectedFlight['Price Per Person'] || state.selectedFlight['Price'] || 0);
+    var fTotal = fPrice * pax;
+    lines.push({ label: (state.selectedFlight['Airline'] || 'Flight') + ' × ' + pax + ' pax', amount: fTotal });
+    total += fTotal;
+  }
+
+  // Visa
+  if (state.selectedVisa) {
+    var vPrice = Number(state.selectedVisa['Price Per Person'] || state.selectedVisa['Price'] || 0);
+    var vTotal = vPrice * pax;
+    lines.push({ label: (state.selectedVisa['Visa Type'] || state.selectedVisa['Type'] || 'Visa') + ' × ' + pax + ' pax', amount: vTotal });
+    total += vTotal;
+  }
+
+  // Transfers
+  if (state.selectedTransfer) {
+    var tPrice = Number(state.selectedTransfer['Price'] || 0);
+    lines.push({ label: state.selectedTransfer['Transfer Type'] || state.selectedTransfer['Type'] || 'Transfer', amount: tPrice });
+    total += tPrice;
+  }
+
+  return { lines: lines, total: total, pax: pax };
+}
+
+function updateSummary() {
+  var b = calcBreakdown();
+  var wrap = document.getElementById('summaryRows');
+  if (!b.lines.length) {
+    wrap.innerHTML = '<div style="padding:12px 0;color:var(--slate);font-size:13px;text-align:center">Select items to see pricing</div>';
+  } else {
+    wrap.innerHTML = b.lines.map(function(l) {
+      return '<div class="summary-row"><span>' + esc(l.label) + '</span><span style="font-weight:600">&#8377; ' + fmt(l.amount) + '</span></div>';
+    }).join('');
+  }
+  document.getElementById('grandTotal').innerHTML = '&#8377; ' + fmt(b.total);
+  document.getElementById('perPerson').textContent = b.pax > 0 ? '(≈ ₹' + fmt(Math.round(b.total / b.pax)) + ' per person)' : '';
+}
+
+/* ================================================================== */
+/*  PDF GENERATION                                                     */
+/* ================================================================== */
+function buildPdf() {
+  var jsPDF = window.jspdf.jsPDF;
+  var doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  var W = doc.internal.pageSize.getWidth();
+  var margin = 15;
+  var y = 15;
+
+  var companyName = (DATA.config && DATA.config['Company Name']) || 'Traverse Globe';
+  var companyPhone = (DATA.config && DATA.config['Phone']) || '';
+  var companyEmail = (DATA.config && DATA.config['Email']) || '';
+  var companyWeb = (DATA.config && DATA.config['Website']) || 'www.traverseglobe.com';
+
+  // Header bar
+  doc.setFillColor(15, 23, 42);
+  doc.rect(0, 0, W, 32, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(22);
+  doc.setFont('helvetica', 'bold');
+  doc.text(companyName, margin, 18);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Your Dream Vacation, Planned to Perfection', margin, 26);
+
+  // Orange accent line
+  doc.setFillColor(255, 91, 4);
+  doc.rect(0, 32, W, 2, 'F');
+  y = 42;
+
+  // Customer & trip info
+  var custName = document.getElementById('custName').value || 'Guest';
+  var dest = document.getElementById('destination').value || 'Dubai';
+  var checkin = document.getElementById('checkin').value || '';
+  var nights = document.getElementById('nights').value || '4';
+  var adults = document.getElementById('adults').value || '2';
+  var children = document.getElementById('children').value || '0';
+
+  doc.setTextColor(15, 23, 42);
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Travel Quotation', margin, y);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(100, 116, 139);
+  doc.text('Date: ' + new Date().toLocaleDateString('en-IN'), W - margin, y, { align: 'right' });
+  y += 8;
+
+  // Info table
+  doc.autoTable({
+    startY: y,
+    margin: { left: margin, right: margin },
+    theme: 'plain',
+    styles: { fontSize: 10, cellPadding: 3 },
+    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 40, textColor: [71, 85, 105] }, 1: { cellWidth: 'auto' } },
+    body: [
+      ['Guest', custName],
+      ['Destination', dest],
+      ['Check-in', checkin || 'TBD'],
+      ['Duration', nights + ' Nights / ' + (parseInt(nights)+1) + ' Days'],
+      ['Travellers', adults + ' Adults' + (parseInt(children) > 0 ? ', ' + children + ' Children' : '')]
+    ]
+  });
+  y = doc.lastAutoTable.finalY + 8;
+
+  // Hotel section
+  if (state.selectedHotel) {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(15, 23, 42);
+    doc.text('Hotel Accommodation', margin, y);
+    y += 2;
+    var hName = state.selectedHotel['Hotel Name'] || state.selectedHotel['Name'] || '';
+    var hStars = state.selectedHotel['Star Rating'] || state.selectedHotel['Stars'] || '';
+    var hPrice = Number(state.selectedHotel['Price Per Night'] || state.selectedHotel['Price'] || 0);
+    var rooms = parseInt(document.getElementById('rooms').value) || 1;
+    doc.autoTable({
+      startY: y,
+      margin: { left: margin, right: margin },
+      headStyles: { fillColor: [15, 23, 42], fontSize: 9 },
+      styles: { fontSize: 9, cellPadding: 4 },
+      head: [['Hotel', 'Category', 'Room Type', 'Nights', 'Rooms', 'Per Night', 'Total']],
+      body: [[
+        hName,
+        hStars ? hStars + ' Star' : '-',
+        state.selectedHotel['Room Type'] || 'Standard',
+        nights,
+        rooms,
+        '₹ ' + fmt(hPrice),
+        '₹ ' + fmt(hPrice * parseInt(nights) * rooms)
+      ]]
+    });
+    y = doc.lastAutoTable.finalY + 6;
+  }
+
+  // Activities section
+  var actKeys = Object.keys(state.selectedActivities);
+  if (actKeys.length) {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(15, 23, 42);
+    doc.text('Activities & Excursions', margin, y);
+    y += 2;
+    var actBody = actKeys.map(function(id) {
+      var e = state.selectedActivities[id];
+      var p = Number(e.item['Price Per Person'] || e.item['Price'] || 0);
+      return [
+        e.item['Activity Name'] || e.item['Name'] || '-',
+        e.item['Duration'] || '-',
+        e.qty,
+        '₹ ' + fmt(p),
+        '₹ ' + fmt(p * e.qty)
+      ];
+    });
+    doc.autoTable({
+      startY: y,
+      margin: { left: margin, right: margin },
+      headStyles: { fillColor: [7, 80, 86], fontSize: 9 },
+      styles: { fontSize: 9, cellPadding: 4 },
+      head: [['Activity', 'Duration', 'Qty', 'Per Person', 'Total']],
+      body: actBody
+    });
+    y = doc.lastAutoTable.finalY + 6;
+  }
+
+  // Flights
+  if (state.selectedFlight) {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Flight Details', margin, y);
+    y += 2;
+    var fPrice = Number(state.selectedFlight['Price Per Person'] || state.selectedFlight['Price'] || 0);
+    var pax = parseInt(adults) + parseInt(children);
+    doc.autoTable({
+      startY: y,
+      margin: { left: margin, right: margin },
+      headStyles: { fillColor: [15, 23, 42], fontSize: 9 },
+      styles: { fontSize: 9, cellPadding: 4 },
+      head: [['Airline', 'Route', 'Class', 'Pax', 'Per Person', 'Total']],
+      body: [[
+        state.selectedFlight['Airline'] || '-',
+        (state.selectedFlight['From'] || '') + ' → ' + (state.selectedFlight['To'] || ''),
+        state.selectedFlight['Class'] || '-',
+        pax,
+        '₹ ' + fmt(fPrice),
+        '₹ ' + fmt(fPrice * pax)
+      ]]
+    });
+    y = doc.lastAutoTable.finalY + 6;
+  }
+
+  // Visa
+  if (state.selectedVisa) {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Visa', margin, y);
+    y += 2;
+    var vp = Number(state.selectedVisa['Price Per Person'] || state.selectedVisa['Price'] || 0);
+    var pax2 = parseInt(adults) + parseInt(children);
+    doc.autoTable({
+      startY: y,
+      margin: { left: margin, right: margin },
+      headStyles: { fillColor: [15, 23, 42], fontSize: 9 },
+      styles: { fontSize: 9, cellPadding: 4 },
+      head: [['Type', 'Processing', 'Pax', 'Per Person', 'Total']],
+      body: [[
+        state.selectedVisa['Visa Type'] || state.selectedVisa['Type'] || '-',
+        state.selectedVisa['Processing Time'] || '-',
+        pax2,
+        '₹ ' + fmt(vp),
+        '₹ ' + fmt(vp * pax2)
+      ]]
+    });
+    y = doc.lastAutoTable.finalY + 6;
+  }
+
+  // Transfers
+  if (state.selectedTransfer) {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Transfers', margin, y);
+    y += 2;
+    var tp = Number(state.selectedTransfer['Price'] || 0);
+    doc.autoTable({
+      startY: y,
+      margin: { left: margin, right: margin },
+      headStyles: { fillColor: [15, 23, 42], fontSize: 9 },
+      styles: { fontSize: 9, cellPadding: 4 },
+      head: [['Type', 'Vehicle', 'Price']],
+      body: [[
+        state.selectedTransfer['Transfer Type'] || state.selectedTransfer['Type'] || '-',
+        state.selectedTransfer['Vehicle'] || '-',
+        '₹ ' + fmt(tp)
+      ]]
+    });
+    y = doc.lastAutoTable.finalY + 6;
+  }
+
+  // Grand total box
+  var breakdown = calcBreakdown();
+  y += 2;
+  doc.setFillColor(255, 247, 237);
+  doc.roundedRect(margin, y, W - 2*margin, 18, 3, 3, 'F');
+  doc.setDrawColor(255, 91, 4);
+  doc.roundedRect(margin, y, W - 2*margin, 18, 3, 3, 'S');
+  doc.setFontSize(13);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(15, 23, 42);
+  doc.text('Grand Total', margin + 6, y + 11);
+  doc.setTextColor(255, 91, 4);
+  doc.text('₹ ' + fmt(breakdown.total), W - margin - 6, y + 11, { align: 'right' });
+  y += 24;
+
+  if (breakdown.pax > 0) {
+    doc.setFontSize(9);
+    doc.setTextColor(100, 116, 139);
+    doc.text('(Approximately ₹ ' + fmt(Math.round(breakdown.total / breakdown.pax)) + ' per person)', margin, y);
+    y += 8;
+  }
+
+  // Notes
+  var notes = document.getElementById('notes').value;
+  if (notes) {
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(15, 23, 42);
+    doc.text('Special Notes', margin, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(71, 85, 105);
+    var splitNotes = doc.splitTextToSize(notes, W - 2*margin);
+    doc.text(splitNotes, margin, y);
+    y += splitNotes.length * 4 + 6;
+  }
+
+  // Terms
+  var terms = (DATA.config && DATA.config['Terms']) || 'Prices are subject to availability and may change without prior notice. Booking is confirmed only after receipt of advance payment. Cancellation charges apply as per company policy.';
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(100, 116, 139);
+  doc.text('Terms & Conditions', margin, y);
+  y += 4;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  var splitTerms = doc.splitTextToSize(terms, W - 2*margin);
+  doc.text(splitTerms, margin, y);
+
+  // Footer
+  var pageH = doc.internal.pageSize.getHeight();
+  doc.setFillColor(15, 23, 42);
+  doc.rect(0, pageH - 16, W, 16, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(8);
+  var footParts = [companyPhone, companyEmail, companyWeb].filter(Boolean);
+  doc.text(footParts.join('  |  '), W/2, pageH - 6, { align: 'center' });
+
+  return doc;
+}
+
+/* ================================================================== */
+/*  ACTIONS                                                            */
+/* ================================================================== */
+
+function downloadPdf() {
+  if (!validate()) return;
+  var doc = buildPdf();
+  var custName = document.getElementById('custName').value || 'Guest';
+  doc.save(sanitizeFileName(custName) + '_Itinerary.pdf');
+  toast('PDF downloaded!', 'success');
+}
+
+function sendViaEmail() {
+  if (!validate()) return;
+  var email = document.getElementById('custEmail').value.trim();
+  if (!email) { toast('Please enter the customer email address', 'error'); return; }
+
+  var doc = buildPdf();
+  var pdfBase64 = doc.output('datauristring').split(',')[1];
+  var custName = document.getElementById('custName').value || 'Guest';
+  var dest = document.getElementById('destination').value || 'Dubai';
+  var breakdown = calcBreakdown();
+  var companyName = (DATA.config && DATA.config['Company Name']) || 'Traverse Globe';
+
+  var htmlBody = '<div style="font-family:Arial,sans-serif;max-width:600px">' +
+    '<div style="background:#0f172a;padding:20px;text-align:center">' +
+      '<h1 style="color:#fff;margin:0;font-size:22px">' + esc(companyName) + '</h1>' +
+    '</div>' +
+    '<div style="padding:24px">' +
+      '<p>Dear ' + esc(custName) + ',</p>' +
+      '<p>Thank you for choosing ' + esc(companyName) + '! Please find your ' + esc(dest) + ' travel quotation attached.</p>' +
+      '<div style="background:#fff7ed;border-left:4px solid #FF5B04;padding:16px;margin:20px 0;border-radius:4px">' +
+        '<strong style="font-size:18px">Total: ₹ ' + fmt(breakdown.total) + '</strong>' +
+      '</div>' +
+      '<p>For any questions, reply to this email or call us.</p>' +
+      '<p>Warm regards,<br><strong>' + esc(companyName) + '</strong></p>' +
+    '</div></div>';
+
+  toast('Sending email...', 'success');
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res.success) toast('Email sent to ' + email, 'success');
+      else toast('Failed: ' + (res.error || 'Unknown error'), 'error');
+    })
+    .withFailureHandler(function(e) { toast('Error: ' + e.message, 'error'); })
+    .sendItineraryEmail({
+      to: email,
+      subject: companyName + ' — ' + dest + ' Travel Quotation for ' + custName,
+      htmlBody: htmlBody,
+      pdfBase64: pdfBase64,
+      fileName: sanitizeFileName(custName) + '_Itinerary.pdf'
+    });
+}
+
+function sendViaWhatsApp() {
+  if (!validate()) return;
+  var phone = document.getElementById('custPhone').value.trim();
+  if (!phone) { toast('Please enter the customer phone number', 'error'); return; }
+
+  var custName = document.getElementById('custName').value || 'Guest';
+  var dest = document.getElementById('destination').value || 'Dubai';
+  var nights = document.getElementById('nights').value || '4';
+  var breakdown = calcBreakdown();
+  var companyName = (DATA.config && DATA.config['Company Name']) || 'Traverse Globe';
+
+  var msg = '🌍 *' + companyName + '*\n\n' +
+    'Hi ' + custName + '! Here is your travel quotation:\n\n' +
+    '📍 *Destination:* ' + dest + '\n' +
+    '🏨 *Duration:* ' + nights + ' Nights\n';
+
+  if (state.selectedHotel) {
+    msg += '🏨 *Hotel:* ' + (state.selectedHotel['Hotel Name'] || state.selectedHotel['Name']) + '\n';
+  }
+
+  var actKeys = Object.keys(state.selectedActivities);
+  if (actKeys.length) {
+    msg += '🎯 *Activities:* ' + actKeys.map(function(id) {
+      return state.selectedActivities[id].item['Activity Name'] || state.selectedActivities[id].item['Name'];
+    }).join(', ') + '\n';
+  }
+
+  msg += '\n💰 *Total: ₹ ' + fmt(breakdown.total) + '*\n\n' +
+    'We will share the detailed itinerary PDF shortly. For booking, please confirm!\n\n' +
+    'Thank you,\n' + companyName;
+
+  // Also download the PDF so agent can attach it
+  var doc = buildPdf();
+  doc.save(sanitizeFileName(custName) + '_Itinerary.pdf');
+
+  google.script.run
+    .withSuccessHandler(function(url) { window.open(url, '_blank'); })
+    .withFailureHandler(function() {
+      // Fallback: build link client-side
+      var cleaned = phone.replace(/[^0-9]/g, '');
+      if (cleaned.length === 10) cleaned = '91' + cleaned;
+      window.open('https://wa.me/' + cleaned + '?text=' + encodeURIComponent(msg), '_blank');
+    })
+    .buildWhatsAppLink(phone, msg);
+
+  toast('PDF downloaded — attach it in the WhatsApp chat that just opened!', 'success');
+}
+
+/* ================================================================== */
+/*  HELPERS                                                            */
+/* ================================================================== */
+function validate() {
+  var name = document.getElementById('custName').value.trim();
+  if (!name) { toast('Please enter the customer name', 'error'); document.getElementById('custName').focus(); return false; }
+  var breakdown = calcBreakdown();
+  if (breakdown.total <= 0) { toast('Please select at least one item (hotel, activity, etc.)', 'error'); return false; }
+  return true;
+}
+
+function fmt(n) { return Number(n).toLocaleString('en-IN'); }
+
+function esc(s) {
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function sanitizeFileName(s) {
+  return String(s).replace(/[^a-zA-Z0-9_\- ]/g, '').replace(/\s+/g, '_');
+}
+
+function toast(msg, type) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast ' + type + ' show';
+  clearTimeout(el._t);
+  el._t = setTimeout(function() { el.className = 'toast'; }, 4000);
+}
+</script>
+
+</body>
+</html>
