@@ -60,7 +60,7 @@ pixel `1414409276720807` → ⋮ → Delete → Submit → Publish.
    (Browser + Server, deduplicated).
 4. **Sheet.** Open the site with `?utm_source=test&utm_medium=qa&utm_campaign=runbook`,
    browse two pages, then submit a form. The new row carries those values. This needs the
-   attribution columns from the Apps Script README, step 5.
+   attribution columns from the Apps Script SETUP.md, step 5.
 5. **Consent.** Clear site data, click *Only necessary*, then submit a form: no Lead appears
    in Meta Test events.
 
