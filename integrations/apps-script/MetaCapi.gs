@@ -4,7 +4,7 @@
  * Lives in the Google Apps Script bound to the leads sheet (the Web App every site
  * form posts to; see src/lib/submitLead.js). Add this file to that script project
  * as-is, set the Script Properties below, and call sendMetaCapiLead(data) from doPost
- * AFTER the sheet row is written (see README.md in this folder).
+ * AFTER the sheet row is written (see SETUP.md in this folder).
  *
  * Why server-side: the browser pixel loses a large share of leads to ad blockers,
  * Safari ITP and in-app browsers. CAPI reports the same lead from Google's servers.
