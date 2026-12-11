@@ -9,10 +9,14 @@ import AestheticBackground from './components/magicui/AestheticBackground';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import AnalyticsRouteTracker from './components/AnalyticsRouteTracker';
 import Home from './pages/Home';
+import { initClickTracking } from './lib/clickTracking';
+import { maybeLoadClarity } from './lib/clarity';
 
 // Lazy load non-critical components
 const FloatingButtons = lazy(() => import('./components/FloatingButtons'));
+const ConsentBanner = lazy(() => import('./components/ConsentBanner'));
 
 // Lazy load all page components
 const Blog = lazy(() => import(/* webpackChunkName: "blog" */ './pages/Blog'));
@@ -80,13 +84,20 @@ function App() {
   // A lazy component cannot be rendered at build time, so the floating buttons are
   // left out of the pre-rendered HTML (and so of hydration) and mount right after.
   const [showFloating, setShowFloating] = useState(() => !renderingPrerender());
-  useEffect(() => setShowFloating(true), []);
+  useEffect(() => {
+    setShowFloating(true);
+    // Delegated WhatsApp/phone click tracking (one listener for all CTAs) and the
+    // Clarity boot (gated on real-deploy + analytics consent inside the module).
+    initClickTracking();
+    maybeLoadClarity();
+  }, []);
 
   return (
     <>
       <ErrorBoundary>
       <SmoothScroll>
       <ScrollToTop />
+      <AnalyticsRouteTracker />
       <div className="min-h-screen bg-transparent overflow-x-hidden relative">
         <AestheticBackground />
         <Header />
@@ -168,6 +179,7 @@ function App() {
         {showFloating && (
           <Suspense fallback={null}>
             <FloatingButtons />
+            <ConsentBanner />
           </Suspense>
         )}
       </div>

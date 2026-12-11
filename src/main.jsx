@@ -6,6 +6,11 @@ import './index.css'
 import App from './App.jsx'
 import { homepagePackagesQuery } from './hooks/queries'
 import './utils/trustedTypes.js' // Initialize Trusted Types policy
+import { captureAttribution } from './lib/attribution'
+
+// Record landing UTMs / click ids before React mounts, so a <Navigate> redirect (legacy
+// URLs) cannot strip the query string first. Leads read it back in submitLead.js.
+captureAttribution()
 
 // CMS content changes rarely, so cached data stays fresh for minutes and survives
 // navigation. refetchOnWindowFocus is off: it previously re-ran every homepage query

@@ -24,6 +24,8 @@ if (typeof window !== 'undefined' && window.trustedTypes) {
         const allowedOrigins = [
           'https://www.googletagmanager.com',
           'https://www.google-analytics.com',
+          'https://www.clarity.ms',
+          'https://connect.facebook.net',
           location.origin
         ];
         
