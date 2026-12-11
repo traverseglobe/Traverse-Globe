@@ -7,4 +7,4 @@ Disallow: /node_modules/
 Disallow: /vite.svg
 
 # Sitemap (update this URL if your domain changes)
-Sitemap: https://traverse-globe.vercel.app/sitemap.xml
+Sitemap: https://traverseglobe.com/sitemap.xml

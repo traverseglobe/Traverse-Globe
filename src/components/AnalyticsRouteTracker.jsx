@@ -11,7 +11,8 @@ import { trackPageView } from '../lib/analytics';
  * AFTER the first render (guarded by the `first` ref) to avoid double-counting.
  *
  * Rendered inside <BrowserRouter> next to <ScrollToTop /> in App.jsx. trackPageView is
- * a no-op during prerender/hydration and in dev (see analytics.js), so this is safe.
+ * a no-op on the build server and in dev (see analytics.js). It DOES fire while the
+ * pre-rendered homepage hydrates — that is the landing page_view for "/".
  */
 export default function AnalyticsRouteTracker() {
   const { pathname } = useLocation();

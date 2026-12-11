@@ -21,6 +21,16 @@ What is tracked, what still needs a console click, and how to build the report.
 Nothing fires on `localhost`. To test a production build locally, run
 `localStorage.setItem('tg_analytics_force','1')` and reload.
 
+## Deploy notes
+
+- Run `npm run build` and upload the **whole** `dist/` folder, **including `dist/.htaccess`**.
+  It carries the updated Content-Security-Policy. Without it the browser blocks Clarity and
+  some GA4 requests.
+- `sitemap.xml` on the server is **not** in this repo. Do not delete it when replacing
+  files.
+- Hard-refresh the live site after deploying. The PWA service worker can serve the old build
+  for one visit.
+
 ## Console steps: do these BEFORE the deploy
 
 GA4 only reports event parameters that are registered as custom dimensions, and **only

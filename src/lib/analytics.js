@@ -12,12 +12,17 @@
  * PackageDetail); it is simply omitted when unavailable, and events still match by name.
  */
 
-import { renderingPrerender } from './hydration';
+import { isServer } from './hydration';
 
 const enabled = import.meta.env.PROD;
 
+// Blocks only the build-time server render. Hydration of the pre-rendered homepage must
+// NOT block: AnalyticsRouteTracker's mount effect runs before Home clears
+// hydration.active, so gating on renderingPrerender() silently dropped the landing
+// page_view for every visitor who arrived on "/". Tracking only ever runs in effects
+// and event handlers, never during render, so it cannot cause a hydration mismatch.
 function canSend() {
-  return enabled && typeof window !== 'undefined' && !renderingPrerender();
+  return enabled && !isServer;
 }
 
 export function trackEvent(event, props = {}) {

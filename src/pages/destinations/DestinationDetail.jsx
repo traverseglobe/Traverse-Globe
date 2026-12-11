@@ -49,6 +49,7 @@ import ItineraryTimeline from '../../components/revamp/ItineraryTimeline';
 import ImageWithFallback from '../../components/revamp/ImageWithFallback';
 import { SkeletonDetail } from '../../components/revamp/Skeletons';
 import { submitLead } from '@/lib/submitLead';
+import { trackPackageView } from '@/lib/analytics';
 
 function buildLeadMessage(p) {
   return [
@@ -94,6 +95,21 @@ export default function DestinationDetail() {
       if (link && link.parentNode) link.parentNode.removeChild(link);
     };
   }, [slug]);
+
+  // Funnel step 1: Viewed Package. This is the canonical package URL that every
+  // PackageCard links to, so it must fire here as well as on /packages/:slug.
+  // Keyed on the document id so it fires once per distinct package.
+  const viewedId = detail?._id || detail?.id;
+  useEffect(() => {
+    if (!viewedId) return;
+    trackPackageView({
+      packageId: viewedId,
+      packageName: detail?.title,
+      price: detail?.price,
+      category: detail?.category || category,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewedId]);
 
   const images = useMemo(() => {
     if (!detail) return [];
