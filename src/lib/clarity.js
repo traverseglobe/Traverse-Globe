@@ -2,15 +2,19 @@
  * Microsoft Clarity loader — heatmaps + session recordings.
  *
  * Loaded ONLY when (a) we're on a real deployment (window.__tgAnalyticsOn, set in
- * index.html so dev/localhost never pollutes data), (b) the visitor has analytics
- * consent, and (c) a project id is configured via VITE_CLARITY_ID. The tag download
- * is deferred to idle through the shared window.__loadThirdParty loader, so it never
- * competes with first paint (PageSpeed guardrails).
+ * index.html so dev/localhost never pollutes data) and (b) the visitor has analytics
+ * consent. The tag download is deferred to idle through the shared
+ * window.__loadThirdParty loader, so it never competes with first paint
+ * (PageSpeed guardrails).
  *
- * Until VITE_CLARITY_ID is set, this is a no-op — nothing to configure in a console.
+ * Project ID is a public value (it ships in the tag URL on every page), so it is
+ * hardcoded here rather than threaded through CI env. VITE_CLARITY_ID in .env
+ * still overrides it for local testing against a different project.
  */
 
 import { hasAnalyticsConsent } from './consent';
+
+const CLARITY_PROJECT_ID = 'zrrfx1xrkn';
 
 let loaded = false;
 
@@ -20,8 +24,8 @@ export function maybeLoadClarity() {
   if (!window.__tgAnalyticsOn) return;
   if (!hasAnalyticsConsent()) return;
 
-  const id = import.meta.env.VITE_CLARITY_ID;
-  if (!id) return; // No Clarity project configured yet.
+  const id = import.meta.env.VITE_CLARITY_ID || CLARITY_PROJECT_ID;
+  if (!id) return;
 
   loaded = true;
   // Official Clarity queue stub, then defer the tag download to idle.
