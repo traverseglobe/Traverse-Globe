@@ -10,6 +10,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import AnalyticsRouteTracker from './components/AnalyticsRouteTracker';
+import RouteSeo from './components/RouteSeo';
 import Home from './pages/Home';
 import { initClickTracking } from './lib/clickTracking';
 import { maybeLoadClarity } from './lib/clarity';
@@ -98,6 +99,7 @@ function App() {
       <SmoothScroll>
       <ScrollToTop />
       <AnalyticsRouteTracker />
+      <RouteSeo />
       <div className="min-h-screen bg-transparent overflow-x-hidden relative">
         <AestheticBackground />
         <Header />

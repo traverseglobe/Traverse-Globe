@@ -2,7 +2,9 @@
 User-agent: *
 Allow: /
 
-# Disallow common build and config artifacts
+# Keep thin / utility routes out of the index
+Disallow: /search
+Disallow: /wishlist
 Disallow: /node_modules/
 Disallow: /vite.svg
 

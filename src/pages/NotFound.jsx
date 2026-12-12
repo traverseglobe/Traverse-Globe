@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Compass, ArrowRight, Search, Home } from 'lucide-react';
 import Kicker from '../components/revamp/Kicker';
+import Seo from '@/components/Seo';
 import { Button } from '@/components/ui/button';
 
 /**
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button';
 export default function NotFound() {
   return (
     <div className="pt-24 md:pt-28 pb-16 min-h-[calc(100vh-80px)] flex items-center">
+      <Seo title="Page Not Found" description="This page doesn't exist. Browse Traverse Globe holiday packages and destinations instead." noindex />
       <div className="container-custom w-full">
         <div className="max-w-3xl mx-auto text-center">
           <motion.div
