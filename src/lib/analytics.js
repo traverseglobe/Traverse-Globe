@@ -12,17 +12,56 @@
  * PackageDetail); it is simply omitted when unavailable, and events still match by name.
  */
 
+import { isServer } from './hydration';
+
 const enabled = import.meta.env.PROD;
 
+// Blocks only the build-time server render. Hydration of the pre-rendered homepage must
+// NOT block: AnalyticsRouteTracker's mount effect runs before Home clears
+// hydration.active, so gating on renderingPrerender() silently dropped the landing
+// page_view for every visitor who arrived on "/". Tracking only ever runs in effects
+// and event handlers, never during render, so it cannot cause a hydration mismatch.
+function canSend() {
+  return enabled && !isServer;
+}
+
 export function trackEvent(event, props = {}) {
-  if (!enabled || typeof window === 'undefined') return;
+  if (!canSend()) return;
+  // 1) GTM dataLayer (unchanged) — container GTM-WZWV7ZQ7.
   try {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event, ...props });
   } catch {
     // Analytics must never break the UI.
   }
+  // 2) GA4 directly via gtag — so events land in GA4 without a GTM tag. GTM has no
+  //    GA4 tag, so these two paths do not double-count. NEVER pass PII here.
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', event, props);
+    }
+  } catch {
+    // ignore
+  }
 }
+
+/** GA4 page_view for SPA route changes (gtag config uses send_page_view:false). */
+export const trackPageView = ({ path, title } = {}) =>
+  trackEvent('page_view', {
+    page_path: path,
+    page_location: typeof window !== 'undefined' ? window.location.href : undefined,
+    page_title: title,
+  });
+
+/** Lead-form submission. `formName` is the non-PII form source; no name/email/phone. */
+export const trackGenerateLead = ({ formName, value, currency } = {}) =>
+  trackEvent('generate_lead', { form_name: formName, value, currency });
+
+export const trackWhatsappClick = ({ source } = {}) =>
+  trackEvent('whatsapp_click', { source });
+
+export const trackPhoneClick = ({ source } = {}) =>
+  trackEvent('phone_click', { source });
 
 export const trackPackageView = ({ packageId, packageName, price, category } = {}) =>
   trackEvent('package_view', { packageId, packageName, price, category });

@@ -49,6 +49,7 @@ import ItineraryTimeline from '../../components/revamp/ItineraryTimeline';
 import ImageWithFallback from '../../components/revamp/ImageWithFallback';
 import { SkeletonDetail } from '../../components/revamp/Skeletons';
 import { submitLead } from '@/lib/submitLead';
+import { trackPackageView } from '@/lib/analytics';
 import Seo from '@/components/Seo';
 
 function buildLeadMessage(p) {
@@ -81,20 +82,20 @@ export default function DestinationDetail() {
   const isLoading = packagesLoading || packageLoading;
   const detail = currentPackage;
 
+  // Funnel step 1: Viewed Package. This is the canonical package URL that every
+  // PackageCard links to, so it must fire here as well as on /packages/:slug.
+  // Keyed on the document id so it fires once per distinct package.
+  const viewedId = detail?._id || detail?.id;
   useEffect(() => {
-    if (!slug) return;
-    const canonical = `${window.location.origin}/packages/${slug}`;
-    let link = document.querySelector('link[rel="canonical"]');
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'canonical';
-      document.head.appendChild(link);
-    }
-    link.setAttribute('href', canonical);
-    return () => {
-      if (link && link.parentNode) link.parentNode.removeChild(link);
-    };
-  }, [slug]);
+    if (!viewedId) return;
+    trackPackageView({
+      packageId: viewedId,
+      packageName: detail?.title,
+      price: detail?.price,
+      category: detail?.category || category,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewedId]);
 
   const images = useMemo(() => {
     if (!detail) return [];
@@ -309,6 +310,7 @@ export default function DestinationDetail() {
         title={detail?.title}
         description={detail?.overview || `${detail?.title || 'Holiday package'}${detail?.duration ? ` — ${detail.duration}` : ''} with a day-wise itinerary, inclusions and on-ground support from Traverse Globe.`}
         type="product"
+        canonical={slug ? `/packages/${slug}` : undefined}
       />
       {/* ---------- Hero with overlay title (compact) ---------- */}
       <section className="relative">

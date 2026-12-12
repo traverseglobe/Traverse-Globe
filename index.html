@@ -10,6 +10,11 @@
     <meta name="description" content="Traverse Globe is your trusted travel partner for curated holiday packages, seamless bookings, and unforgettable experiences across UAE, Bali, Thailand, Singapore, and more." />
     <meta name="theme-color" content="#FF5B04" />
 
+    <!-- Google Search Console verification (HTML-tag method). Replace the placeholder
+         content with the token from Search Console, then redeploy. Left commented so no
+         bogus tag ships before the real token is supplied.
+         <meta name="google-site-verification" content="PASTE_TOKEN_HERE" /> -->
+
     <!-- Resolve the theme before the first paint. Runs synchronously and deliberately
          ahead of the stylesheet so there is no flash of the wrong theme.
          Keep the storage key and values in sync with src/components/revamp/ThemeToggle.jsx. -->
@@ -126,12 +131,60 @@
       };
     </script>
 
-    <!-- Google Tag Manager (library deferred via __loadThirdParty) -->
+    <!-- Analytics environment flag + Google Consent Mode v2 defaults. Set BEFORE
+         GTM / GA4 / Meta so every downstream tag starts with the right consent state.
+         Model: analytics GRANTED by default, advertising DENIED until the visitor
+         clicks "Accept all" (see src/lib/consent.js + ConsentBanner). -->
+    <script>
+      (function () {
+        // Only run trackers on real deployments — never on localhost dev — so the new
+        // GA4 property and the Meta pixel stay free of developer traffic. Force on for
+        // local verification: localStorage.setItem('tg_analytics_force','1').
+        var forced = false;
+        try { forced = localStorage.getItem('tg_analytics_force') === '1'; } catch (e) {}
+        var h = location.hostname;
+        window.__tgAnalyticsOn = forced || !!(h && h !== 'localhost' && h !== '127.0.0.1'
+          && !/^192\.168\./.test(h) && !/^10\./.test(h));
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){ dataLayer.push(arguments); }
+        window.gtag = gtag;
+
+        var saved = null;
+        try { saved = JSON.parse(localStorage.getItem('tg_consent') || 'null'); } catch (e) {}
+        var adsGranted = !!(saved && saved.ad === 'granted');
+        var analyticsGranted = !saved || saved.analytics !== 'denied'; // default granted
+        gtag('consent', 'default', {
+          ad_storage: adsGranted ? 'granted' : 'denied',
+          ad_user_data: adsGranted ? 'granted' : 'denied',
+          ad_personalization: adsGranted ? 'granted' : 'denied',
+          analytics_storage: analyticsGranted ? 'granted' : 'denied',
+          functionality_storage: 'granted',
+          security_storage: 'granted'
+        });
+        gtag('js', new Date());
+      })();
+    </script>
+
+    <!-- Google Tag Manager (library deferred via __loadThirdParty; real deployments only) -->
     <script>(function(w,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var dl=l!='dataLayer'?'&l='+l:'';
-w.__loadThirdParty('https://www.googletagmanager.com/gtm.js?id='+i+dl);
+if(w.__tgAnalyticsOn)w.__loadThirdParty('https://www.googletagmanager.com/gtm.js?id='+i+dl);
 })(window,'dataLayer','GTM-WZWV7ZQ7');</script>
     <!-- End Google Tag Manager -->
+
+    <!-- Google Analytics 4 (gtag.js) — loaded directly in code, NOT via GTM, so there
+         is exactly one Google tag on the page (no double page_view). Library deferred
+         to idle; page_view is sent manually on each SPA route change
+         (src/components/AnalyticsRouteTracker.jsx). -->
+    <script>
+      (function () {
+        if (!window.__tgAnalyticsOn) return;
+        var id = 'G-GS0QJGE7EN';
+        gtag('config', id, { send_page_view: false });
+        window.__loadThirdParty('https://www.googletagmanager.com/gtag/js?id=' + id);
+      })();
+    </script>
     
     <!-- Meta Pixel managed via Google Tag Manager -->
     
@@ -139,17 +192,27 @@ w.__loadThirdParty('https://www.googletagmanager.com/gtm.js?id='+i+dl);
     
     <!-- Cookie Control - Block third-party cookies early -->
     <script type="module" src="/src/utils/cookieControl.js"></script>
-    <!-- Meta Pixel Code (pixel 814339692478366; GTM loads a second, different pixel).
-         Standard stub, with the fbevents.js download deferred via __loadThirdParty. -->
+    <!-- Meta Pixel Code (pixel 814339692478366). The duplicate pixel 1414409276720807
+         is loaded by GTM and should be deleted in the GTM container. The fbq stub is
+         always defined (so guarded fbq() calls are safe), but the library load + init
+         run only on real deployments, and advertising events are held via Meta's native
+         consent API until the visitor grants ad consent (Consent Mode-aligned). -->
     <script>
     !function(f,v,n)
     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
     n.callMethod.apply(n,arguments):n.queue.push(arguments)};
     if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];f.__loadThirdParty(v)}(window,
+    n.queue=[]}(window,
     'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '814339692478366');
-    fbq('track', 'PageView');
+    (function () {
+      if (!window.__tgAnalyticsOn) return;
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem('tg_consent') || 'null'); } catch (e) {}
+      if (!(saved && saved.ad === 'granted')) { fbq('consent', 'revoke'); }
+      window.__loadThirdParty('https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '814339692478366');
+      fbq('track', 'PageView');
+    })();
     </script>
     <!-- End Meta Pixel Code -->
   </head>

@@ -117,10 +117,26 @@ export default function Trust() {
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="privacy">
-              <AccordionTrigger>What we do with your data</AccordionTrigger>
+              <AccordionTrigger>Privacy &amp; cookies — what we collect</AccordionTrigger>
               <AccordionContent>
-                We use your phone and email only to reach you about the trip. We never sell contact data to third parties.
-                Payment details are handled entirely by the payment gateway — we don't store card numbers.
+                <span className="block mb-2">
+                  <strong>Enquiry details.</strong> The name, phone and email you submit are used only to reach you about your trip.
+                  We never sell contact data to third parties. With your enquiry we also note which page and ad campaign brought you to us
+                  (for example, a Google or Facebook link). Payment details are handled entirely by the payment gateway — we don't store card numbers.
+                </span>
+                <span className="block mb-2">
+                  <strong>Analytics cookies.</strong> We use Google Analytics and Microsoft Clarity to understand how visitors use the site
+                  (pages viewed, clicks, where people drop off) so we can improve it. This data is aggregated and not used to personally identify you.
+                </span>
+                <span className="block mb-2">
+                  <strong>Advertising cookies.</strong> We use the Meta (Facebook) Pixel to measure our ads. These stay <strong>off</strong> until you choose
+                  "Accept all" on the cookie banner. If you have accepted and then send us an enquiry, we also tell Meta that an enquiry happened,
+                  sending your email, phone and name only in hashed (scrambled) form. Meta uses this to match the enquiry to an ad you saw, so we can tell which ads work.
+                </span>
+                <span className="block">
+                  <strong>Your choice.</strong> You control this from the cookie banner at the bottom of the page. To change it later, clear this site's
+                  cookies in your browser and the banner will appear again. You can also contact us any time to request deletion of your enquiry details.
+                </span>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
