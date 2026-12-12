@@ -7,7 +7,7 @@
  * sessions never pollute the funnel. `npm run preview` serves the prod build, so events
  * do fire there — handy for verifying the dataLayer pushes.
  *
- * Funnel: package_view → shortlist_add → quote_click.
+ * Funnel: view_item → shortlist_add → quote_click.
  * `packageId` is the Sanity document `_id` when the caller has it (see BookingModal /
  * PackageDetail); it is simply omitted when unavailable, and events still match by name.
  */
@@ -63,8 +63,28 @@ export const trackWhatsappClick = ({ source } = {}) =>
 export const trackPhoneClick = ({ source } = {}) =>
   trackEvent('phone_click', { source });
 
+// Uses the GA4-reserved ecommerce name `view_item` so it populates the built-in
+// ecommerce reports (view_item -> add_to_wishlist -> generate_lead funnel).
+// Sends both the top-level params (keeps our custom dimensions working:
+// Package name / Package category) and the standard GA4 `items` array so
+// ecommerce reports render properly. Currency defaults to INR.
 export const trackPackageView = ({ packageId, packageName, price, category } = {}) =>
-  trackEvent('package_view', { packageId, packageName, price, category });
+  trackEvent('view_item', {
+    packageId,
+    packageName,
+    price,
+    category,
+    currency: 'INR',
+    value: typeof price === 'number' ? price : undefined,
+    items: [
+      {
+        item_id: packageId,
+        item_name: packageName,
+        item_category: category,
+        price: typeof price === 'number' ? price : undefined,
+      },
+    ],
+  });
 
 export const trackShortlistAdd = ({ packageId, packageName, type } = {}) =>
   trackEvent('shortlist_add', { packageId, packageName, type });
