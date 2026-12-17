@@ -18,6 +18,7 @@ import { maybeLoadClarity } from './lib/clarity';
 // Lazy load non-critical components
 const FloatingButtons = lazy(() => import('./components/FloatingButtons'));
 const ConsentBanner = lazy(() => import('./components/ConsentBanner'));
+const LeadPopup = lazy(() => import('./components/LeadPopup'));
 
 // Lazy load all page components
 const Blog = lazy(() => import(/* webpackChunkName: "blog" */ './pages/Blog'));
@@ -179,10 +180,15 @@ function App() {
         </main>
         <Footer />
         {showFloating && (
-          <Suspense fallback={null}>
-            <FloatingButtons />
-            <ConsentBanner />
-          </Suspense>
+          <>
+            <Suspense fallback={null}>
+              <FloatingButtons />
+              <ConsentBanner />
+            </Suspense>
+            <Suspense fallback={null}>
+              <LeadPopup />
+            </Suspense>
+          </>
         )}
       </div>
       </SmoothScroll>
