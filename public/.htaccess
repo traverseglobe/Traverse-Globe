@@ -65,7 +65,14 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
-  
+
+  # "/packages" is a SPA route, but public/packages/ also holds hosted images,
+  # so that directory exists on disk. The generic "!-d" rule below would then
+  # let Apache serve (and 403) the bare directory instead of the SPA. Force the
+  # bare path to index.html; real files under it (e.g. /packages/foo.webp) do
+  # not match this exact pattern and are still served directly.
+  RewriteRule ^packages/?$ index.html [L]
+
   # Redirect all requests to index.html for SPA routing
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
