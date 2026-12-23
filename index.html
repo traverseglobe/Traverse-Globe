@@ -94,14 +94,11 @@
       [data-route-other] #root[data-prerendered]{visibility:hidden}
     </style>
     
-    <!-- Self-hosted fonts (@font-face in src/index.css). Preload only the faces the
-         pre-rendered hero paints with, so its first paint is usually already in the real
-         fonts and the swap cannot shift the hero (that swap was PageSpeed's CLS culprit).
+    <!-- Self-hosted fonts (@font-face in src/index.css). The site now uses Inter
+         everywhere (headings + body), so only the Inter variable face is preloaded —
+         the hero paints in the real font on first paint and the swap cannot shift it
+         (that swap was PageSpeed's CLS culprit). Poppins is no longer used.
          Keep these paths in sync with public/fonts and the @font-face rules. -->
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-400-latin.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-500-latin.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-600-latin.woff2" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-700-latin.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-var-latin.woff2" crossorigin />
     
     <!-- Third-party tag loader. GTM and the Meta Pixel cost ~0.9s of main thread on a
