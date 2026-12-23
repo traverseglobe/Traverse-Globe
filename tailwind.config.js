@@ -14,11 +14,12 @@ export default {
       fontFamily: {
         // Each "<X> Fallback" is a metric-matched local font defined in index.css: the
         // Arial-based face first, then the Roboto-based one for Android (no Arial there).
-        // The class names are historical: "The Seasons" and "Canva Sans" were never
-        // loaded anywhere, so they are gone from the stacks (each missing family cost a
-        // system font lookup). font-season is Playfair Display, font-canva-sans is Inter.
-        'season': ['"Playfair Display"', '"Playfair Fallback"', 'serif'],
-        'poppins': ['Poppins', '"Poppins Fallback"', '"Poppins Fallback Android"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // The whole site now uses Inter (matching thrillophilia.com): season/poppins/
+        // canva-sans all resolve to Inter, so headings and body share one typeface.
+        // Poppins and Playfair are no longer referenced (their @font-face + preloads
+        // were dropped). The class names stay for historical/markup-churn reasons.
+        'season': ['Inter', '"Inter Fallback"', '"Inter Fallback Android"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        'poppins': ['Inter', '"Inter Fallback"', '"Inter Fallback Android"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         'canva-sans': ['Inter', '"Inter Fallback"', '"Inter Fallback Android"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       fontSize: {

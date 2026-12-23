@@ -346,11 +346,11 @@ function createActiveLabelTexture({ code, name }) {
   ctx.stroke();
 
   ctx.textBaseline = "middle";
-  ctx.font = "700 28px Poppins, system-ui, sans-serif";
+  ctx.font = "700 28px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#FF5B04";
   ctx.fillText(code, 26, 41);
   const codeWidth = ctx.measureText(code).width;
-  ctx.font = "600 24px Poppins, system-ui, sans-serif";
+  ctx.font = "600 24px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#ffffff";
   ctx.fillText(name, 26 + codeWidth + 12, 41);
   const tex = new THREE.CanvasTexture(canvas);
@@ -383,7 +383,7 @@ function createLocationLabelTexture({ name, colorHex = "#38bdf8" }) {
 
   // Name
   ctx.textBaseline = "middle";
-  ctx.font = "600 21px Poppins, system-ui, sans-serif";
+  ctx.font = "600 21px Inter, system-ui, sans-serif";
   ctx.fillStyle = "#ffffff";
   ctx.fillText(name, 38, 29);
 
