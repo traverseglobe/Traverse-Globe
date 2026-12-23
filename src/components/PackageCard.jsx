@@ -510,40 +510,37 @@ export default function PackageCard({
                 </div>
               )}
 
-              {/* Row 5: Pricing + inline CTA on one row — the call icon and
-                  View Package button sit beside the price instead of on their own
-                  bottom row, which (with the slim tag line and no urgency row) frees
-                  the vertical space given to the larger square image. On very narrow
-                  cards the CTA wraps below the price. */}
-              <div className="mt-auto pt-2 border-t border-brand-hairline flex items-end justify-between gap-3 flex-wrap">
-                {/* Price (left) */}
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                    {strikePrice > (packageData.price || 0) && (
-                      <span className="text-xs text-brand-muted-ink line-through font-canva-sans">
-                        ₹{strikePrice.toLocaleString('en-IN')}
-                      </span>
-                    )}
-                    {savingsPercent > 0 && (
-                      <span className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-poppins font-semibold px-1.5 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/40">
-                        SAVE {savingsPercent}%
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-lg md:text-xl font-bold font-poppins text-brand-ink leading-none">
-                      {packageData.price ? `₹${packageData.price.toLocaleString('en-IN')}` : 'Contact us'}
+              {/* Row 5: strike/SAVE on their own line, then price + call + View
+                  Package all on ONE row that never wraps. The price keeps its
+                  width (shrink-0), the call icon is fixed, and View Package flexes
+                  to fill the rest — so on narrow carousel cards it just gets a bit
+                  narrower instead of dropping to a right-floating second line. */}
+              <div className="mt-auto pt-2 border-t border-brand-hairline">
+                <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                  {strikePrice > (packageData.price || 0) && (
+                    <span className="text-xs text-brand-muted-ink line-through font-canva-sans">
+                      ₹{strikePrice.toLocaleString('en-IN')}
                     </span>
-                    <span className="text-xs text-brand-muted-ink font-canva-sans">
-                      / Adult
+                  )}
+                  {savingsPercent > 0 && (
+                    <span className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-poppins font-semibold px-1.5 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/40">
+                      SAVE {savingsPercent}%
                     </span>
-                  </div>
+                  )}
+                  {/* "per adult" lives on this line so the inline price+CTA row below
+                      has room for the full "View Package" label on narrow cards. */}
+                  {packageData.price > 0 && (
+                    <span className="text-[11px] text-brand-muted-ink font-canva-sans">per adult</span>
+                  )}
                 </div>
 
-                {/* CTA (right, inline with the price) */}
-                <div className="flex items-center gap-2 shrink-0 ml-auto">
-                  {/* Left: opens the enquiry form inline. A tel: link was a dead end on
-                      desktop, where most of this traffic sits. */}
+                <div className="flex items-center gap-2">
+                  {/* Price (fixed width) */}
+                  <span className="shrink-0 text-base md:text-lg font-bold font-poppins text-brand-ink leading-none">
+                    {packageData.price ? `₹${packageData.price.toLocaleString('en-IN')}` : 'Contact us'}
+                  </span>
+
+                  {/* Call — opens the enquiry form inline. */}
                   <motion.button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); setBookingOpen(true); }}
@@ -557,7 +554,7 @@ export default function PackageCard({
                     <Phone className="w-4 h-4" />
                   </motion.button>
 
-                  {/* Right: primary CTA (compact — no longer full-width). */}
+                  {/* Primary CTA — flexes to fill the remaining width. */}
                   <motion.button
                     onClick={handleViewPackage}
                     disabled={soldOut}
@@ -565,7 +562,7 @@ export default function PackageCard({
                     whileTap={soldOut || reduceMotion ? {} : { scale: 0.97 }}
                     transition={CARD_SPRING}
                     className={cn(
-                      'inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-[13px] font-poppins font-semibold transition-colors shadow-soft-md',
+                      'flex-1 min-w-0 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-[13px] font-poppins font-semibold whitespace-nowrap transition-colors shadow-soft-md',
                       soldOut
                         ? 'bg-brand-hairline text-brand-muted-ink cursor-not-allowed'
                         : 'bg-brand-orange hover:bg-brand-orange-hover text-white hover:shadow-glow-orange'
