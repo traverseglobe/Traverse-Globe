@@ -30,7 +30,7 @@ import { slugify } from '../utils/slug';
 import { companyInfo } from '../data/companyInfo';
 import HeartIcon from './revamp/HeartIcon';
 import ImageWithFallback from './revamp/ImageWithFallback';
-import { CARD_BODY, CARD_LIFT, CARD_MEDIA, CARD_TITLE } from '@/lib/cardMetrics';
+import { CARD_BODY, CARD_LIFT, CARD_TITLE } from '@/lib/cardMetrics';
 
 // Split out: the enquiry form only mounts once someone actually asks for a quote,
 // so it stays off the bundle for every listing and carousel that renders cards.
@@ -352,15 +352,17 @@ export default function PackageCard({
         >
           {/* ==================== FRONT OF CARD ==================== */}
           <div className="flip-card-front w-full h-full flex flex-col bg-surface">
-            {/* Top Media Header — one ratio for every card on the site, so a
-                package card and an activity card are the same height. */}
-            <div className={cn('relative overflow-hidden bg-brand-canvas-2 select-none', CARD_MEDIA)}>
+            {/* Top Media Header — square window for package cards (larger, higher-res
+                photo); other card types keep the shared 16/10 ratio via CARD_MEDIA. */}
+            <div className={cn('relative overflow-hidden bg-brand-canvas-2 select-none', 'aspect-square')}>
               <ImageWithFallback
                 src={imageList[activeImageIdx]}
                 alt={packageData.title}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 loading="lazy"
-                sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 85vw"
+                sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 90vw"
+                widths={[640, 900, 1280]}
+                quality={76}
               />
 
               {/* Gradient Bottom Overlay for Legibility */}
@@ -470,17 +472,28 @@ export default function PackageCard({
                 </a>
               </h3>
 
-              {/* Row 3: Hotel star badge + Visa tag */}
-              <div className="flex flex-wrap items-center gap-1.5 mb-2">
+              {/* Row 3: slim tag line — hotel star, visa, and urgency all inline, so
+                  the "High demand" badge no longer takes its own row (reclaims height
+                  for the larger image). */}
+              <div className="flex flex-wrap items-center gap-1 mb-2">
                 {packageData.hotels?.title && (
-                  <span className="inline-flex items-center gap-1 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-300 text-[11px] font-poppins font-medium px-2 py-0.5 rounded-md border border-amber-200/60 dark:border-amber-800/40">
-                    <Star className="w-3 h-3 fill-amber-400 stroke-amber-400" />
+                  <span className="inline-flex items-center gap-1 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-300 text-[10px] font-poppins font-medium px-1.5 py-0.5 rounded border border-amber-200/60 dark:border-amber-800/40">
+                    <Star className="w-2.5 h-2.5 fill-amber-400 stroke-amber-400" />
                     {packageData.hotels.title}
                   </span>
                 )}
                 {inclusions.some(i => /visa/i.test(i)) && (
-                  <span className="text-[11px] font-poppins font-medium px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
+                  <span className="text-[10px] font-poppins font-medium px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
                     Visa Included
+                  </span>
+                )}
+                {urgencyMeta && !soldOut && (
+                  <span className={cn(
+                    'inline-flex items-center gap-1 text-[10px] font-poppins font-medium px-1.5 py-0.5 rounded border',
+                    urgencyMeta.tone
+                  )}>
+                    {UrgencyIcon && <UrgencyIcon className="w-2.5 h-2.5" />}
+                    {urgencyMeta.label}
                   </span>
                 )}
               </div>
@@ -497,43 +510,38 @@ export default function PackageCard({
                 </div>
               )}
 
-              {/* Urgency Badge if any */}
-              {urgencyMeta && !soldOut && (
-                <div className={cn(
-                  'inline-flex self-start items-center gap-1 text-[11px] font-poppins font-medium px-2 py-0.5 rounded-md border mb-2',
-                  urgencyMeta.tone
-                )}>
-                  {UrgencyIcon && <UrgencyIcon className="w-3 h-3" />}
-                  {urgencyMeta.label}
-                </div>
-              )}
-
-              {/* Row 5: Pricing Block */}
-              <div className="mt-auto pt-2 border-t border-brand-hairline">
-                <div className="flex items-baseline gap-2 flex-wrap mb-1">
-                  {strikePrice > (packageData.price || 0) && (
-                    <span className="text-xs text-brand-muted-ink line-through font-canva-sans">
-                      ₹{strikePrice.toLocaleString('en-IN')}
+              {/* Row 5: Pricing + inline CTA on one row — the call icon and
+                  View Package button sit beside the price instead of on their own
+                  bottom row, which (with the slim tag line and no urgency row) frees
+                  the vertical space given to the larger square image. On very narrow
+                  cards the CTA wraps below the price. */}
+              <div className="mt-auto pt-2 border-t border-brand-hairline flex items-end justify-between gap-3 flex-wrap">
+                {/* Price (left) */}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                    {strikePrice > (packageData.price || 0) && (
+                      <span className="text-xs text-brand-muted-ink line-through font-canva-sans">
+                        ₹{strikePrice.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                    {savingsPercent > 0 && (
+                      <span className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-poppins font-semibold px-1.5 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/40">
+                        SAVE {savingsPercent}%
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-lg md:text-xl font-bold font-poppins text-brand-ink leading-none">
+                      {packageData.price ? `₹${packageData.price.toLocaleString('en-IN')}` : 'Contact us'}
                     </span>
-                  )}
-                  {savingsPercent > 0 && (
-                    <span className="bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-poppins font-semibold px-2 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/40">
-                      SAVE {savingsPercent}%
+                    <span className="text-xs text-brand-muted-ink font-canva-sans">
+                      / Adult
                     </span>
-                  )}
+                  </div>
                 </div>
 
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-lg md:text-xl font-bold font-poppins text-brand-ink leading-none">
-                    {packageData.price ? `₹${packageData.price.toLocaleString('en-IN')}` : 'Contact us'}
-                  </span>
-                  <span className="text-xs text-brand-muted-ink font-canva-sans">
-                    / Adult
-                  </span>
-                </div>
-
-                {/* Bottom Buttons: Call Button (Left) + View Package (Right) */}
-                <div className="mt-2.5 flex items-center gap-2">
+                {/* CTA (right, inline with the price) */}
+                <div className="flex items-center gap-2 shrink-0 ml-auto">
                   {/* Left: opens the enquiry form inline. A tel: link was a dead end on
                       desktop, where most of this traffic sits. */}
                   <motion.button
@@ -549,9 +557,7 @@ export default function PackageCard({
                     <Phone className="w-4 h-4" />
                   </motion.button>
 
-                  {/* Right: primary CTA. The old `hover:-translate-y-0.5` was a
-                      linear CSS transition on transform; press feedback is a
-                      spring scale-down now (2.1, 2.4). */}
+                  {/* Right: primary CTA (compact — no longer full-width). */}
                   <motion.button
                     onClick={handleViewPackage}
                     disabled={soldOut}
@@ -559,7 +565,7 @@ export default function PackageCard({
                     whileTap={soldOut || reduceMotion ? {} : { scale: 0.97 }}
                     transition={CARD_SPRING}
                     className={cn(
-                      'flex-1 inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-[13px] font-poppins font-semibold transition-colors shadow-soft-md',
+                      'inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-[13px] font-poppins font-semibold transition-colors shadow-soft-md',
                       soldOut
                         ? 'bg-brand-hairline text-brand-muted-ink cursor-not-allowed'
                         : 'bg-brand-orange hover:bg-brand-orange-hover text-white hover:shadow-glow-orange'
