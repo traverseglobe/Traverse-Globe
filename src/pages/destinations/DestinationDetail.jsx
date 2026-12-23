@@ -322,10 +322,23 @@ export default function DestinationDetail() {
               className="absolute inset-0 w-full h-full object-cover"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-scrim/85 via-brand-scrim/40 to-brand-scrim/50" />
+          {/* Readability scrim: a light base tint plus darker gradients only where
+              the text sits — top (breadcrumb/badges) and bottom (title/meta) — leaving
+              the middle of the photo clear. Keeps text legible on bright images. */}
+          <div className="absolute inset-0 bg-brand-scrim/[0.18]" aria-hidden="true" />
+          <div
+            className="absolute inset-0"
+            aria-hidden="true"
+            style={{ background: 'linear-gradient(to bottom, rgb(var(--c-scrim) / 0.70) 0%, rgb(var(--c-scrim) / 0.12) 32%, transparent 48%)' }}
+          />
+          <div
+            className="absolute inset-0"
+            aria-hidden="true"
+            style={{ background: 'linear-gradient(to top, rgb(var(--c-scrim) / 0.92) 0%, rgb(var(--c-scrim) / 0.45) 32%, transparent 60%)' }}
+          />
 
           {/* Top-left: breadcrumb + badges */}
-          <div className="absolute top-4 left-0 right-0 container-custom">
+          <div className="absolute top-4 left-0 right-0 container-custom [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">
             <BreadcrumbTrail
               items={[
                 { label: 'Destinations', to: '/destinations' },
@@ -355,7 +368,7 @@ export default function DestinationDetail() {
           {/* Bottom: title + meta row */}
           <div className="absolute bottom-0 left-0 right-0 container-custom pb-5 md:pb-7">
             <div className="flex items-end justify-between gap-6">
-              <div className="min-w-0 text-white">
+              <div className="min-w-0 text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
                 <Kicker tone="orange" className="text-white/90">{typeLabel}</Kicker>
                 <h1 className="font-season text-2xl md:text-4xl lg:text-5xl font-bold mt-1.5 leading-tight max-w-3xl">
                   {detail?.title || ''}
