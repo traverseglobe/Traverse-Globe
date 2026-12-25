@@ -31,7 +31,7 @@ const ExplorePrices = () => {
   return (
     <UniversalCarousel
       kicker="Handpicked escapes"
-      title="Curated Dubai &amp; family packages"
+      title="Curated Dubai holiday packages"
       subtitle="Real prices, no hidden fees — with 24/7 on-ground assistance &amp; verified 4★+ stays"
       bg="canvas"
       slidesPerViewDesktop={4}
