@@ -312,141 +312,175 @@ export default function DestinationDetail() {
         type="product"
         canonical={slug ? `/packages/${slug}` : undefined}
       />
-      {/* ---------- Hero with overlay title (compact) ---------- */}
+      {/* ---------- Hero (no overlay): title/meta on light, gallery + price card ---------- */}
       <section className="relative">
-        <div className="relative h-[340px] md:h-[420px] lg:h-[460px] overflow-hidden bg-brand-canvas-2">
-          {images[activeImg] && (
-            <ImageWithFallback
-              src={images[activeImg]}
-              alt={detail?.title || 'Package image'}
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-          )}
-          {/* Readability scrim: a light base tint plus darker gradients only where
-              the text sits — top (breadcrumb/badges) and bottom (title/meta) — leaving
-              the middle of the photo clear. Keeps text legible on bright images. */}
-          <div className="absolute inset-0 bg-brand-scrim/[0.18]" aria-hidden="true" />
-          <div
-            className="absolute inset-0"
-            aria-hidden="true"
-            style={{ background: 'linear-gradient(to bottom, rgb(var(--c-scrim) / 0.70) 0%, rgb(var(--c-scrim) / 0.12) 32%, transparent 48%)' }}
-          />
-          <div
-            className="absolute inset-0"
-            aria-hidden="true"
-            style={{ background: 'linear-gradient(to top, rgb(var(--c-scrim) / 0.92) 0%, rgb(var(--c-scrim) / 0.45) 32%, transparent 60%)' }}
+        <div className="container-custom pt-4 md:pt-5">
+          <BreadcrumbTrail
+            items={[
+              { label: 'Destinations', to: '/destinations' },
+              { label: typeLabel, to: `/destinations/${type}` },
+              { label: config.name, to: `/destinations/${type}/${category}` },
+              { label: detail?.title || 'Package' },
+            ]}
           />
 
-          {/* Top-left: breadcrumb + badges */}
-          <div className="absolute top-4 left-0 right-0 container-custom [text-shadow:0_1px_6px_rgba(0,0,0,0.5)]">
-            <BreadcrumbTrail
-              items={[
-                { label: 'Destinations', to: '/destinations' },
-                { label: typeLabel, to: `/destinations/${type}` },
-                { label: config.name, to: `/destinations/${type}/${category}` },
-                { label: detail?.title || 'Package' },
-              ]}
-              tone="light"
-            />
-            <div className="mt-3 flex flex-wrap gap-2">
-              {detail?.featured && (
-                <span className="inline-flex items-center gap-1 bg-brand-orange text-white px-2.5 py-1 rounded-full text-[11px] font-poppins font-semibold uppercase tracking-wide">
-                  <Sparkles className="w-3 h-3" /> Featured
-                </span>
-              )}
-              {savings > 0 && (
-                <span className="inline-flex items-center gap-1 bg-emerald-500 text-white px-2.5 py-1 rounded-full text-[11px] font-poppins font-semibold uppercase tracking-wide">
-                  Save {savings}%
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1 bg-white/15 backdrop-blur-sm text-white border border-white/25 px-2.5 py-1 rounded-full text-[11px] font-poppins font-semibold uppercase tracking-wide">
-                <MapPin className="w-3 h-3" /> {destination}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {detail?.featured && (
+              <span className="inline-flex items-center gap-1 bg-brand-orange text-white px-2.5 py-1 rounded-full text-[11px] font-poppins font-semibold uppercase tracking-wide">
+                <Sparkles className="w-3 h-3" /> Featured
               </span>
-            </div>
+            )}
+            {savings > 0 && (
+              <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800/40 px-2.5 py-1 rounded-full text-[11px] font-poppins font-semibold uppercase tracking-wide">
+                Save {savings}%
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1 bg-surface text-brand-ink border border-brand-hairline px-2.5 py-1 rounded-full text-[11px] font-poppins font-semibold uppercase tracking-wide">
+              <MapPin className="w-3 h-3 text-brand-orange" /> {destination}
+            </span>
+            {typeof detail?.rating === 'number' && (
+              <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-300 dark:border-amber-800/40 px-2.5 py-1 rounded-full text-[11px] font-poppins font-semibold">
+                <Star className="w-3 h-3 fill-amber-400 text-amber-400" /> {detail.rating} ({detail?.reviews || 0})
+              </span>
+            )}
           </div>
 
-          {/* Bottom: title + meta row */}
-          <div className="absolute bottom-0 left-0 right-0 container-custom pb-5 md:pb-7">
-            <div className="flex items-end justify-between gap-6">
-              <div className="min-w-0 text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
-                <Kicker tone="orange" className="text-white/90">{typeLabel}</Kicker>
-                <h1 className="font-season text-2xl md:text-4xl lg:text-5xl font-bold mt-1.5 leading-tight max-w-3xl">
-                  {detail?.title || ''}
-                </h1>
-                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs md:text-sm font-canva-sans text-white/90">
-                  {detail?.duration && (
-                    <span className="inline-flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {detail.duration}</span>
-                  )}
-                  {typeof detail?.rating === 'number' && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      <span className="font-poppins font-semibold text-white">{detail.rating}</span>
-                      <span className="text-white/70">({detail?.reviews || 0})</span>
-                    </span>
-                  )}
-                  <span className="inline-flex items-center gap-1.5"><Users className="w-3.5 h-3.5" /> Family-friendly</span>
+          <h1 className="mt-3 font-season text-2xl md:text-4xl font-bold text-brand-ink leading-tight max-w-3xl">
+            {detail?.title || ''}
+          </h1>
+
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs md:text-sm font-canva-sans text-brand-muted-ink">
+            {detail?.duration && (
+              <span className="inline-flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 text-brand-orange" /> {detail.duration}</span>
+            )}
+            <span className="inline-flex items-center gap-1.5"><Hotel className="w-3.5 h-3.5 text-brand-orange" /> {destination}</span>
+            <span className="inline-flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-brand-orange" /> Family-friendly</span>
+          </div>
+        </div>
+
+        {/* Gallery + price card — fully separated from the text, no overlay */}
+        <div className="container-custom mt-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
+            {/* Gallery */}
+            <div className="lg:col-span-2">
+              <div className="grid grid-cols-4 grid-rows-2 gap-2 h-[300px] md:h-[380px]">
+                <div className="col-span-4 md:col-span-2 row-span-2 rounded-2xl overflow-hidden bg-brand-canvas-2">
+                  <ImageWithFallback
+                    src={images[activeImg] || images[0]}
+                    alt={detail?.title || 'Package image'}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
+                {images.slice(0, 4).map((src, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setActiveImg(idx)}
+                    className={`relative hidden md:block rounded-xl overflow-hidden ring-2 transition-[ring-color] ${
+                      activeImg === idx ? 'ring-brand-orange' : 'ring-transparent hover:ring-brand-hairline'
+                    }`}
+                  >
+                    <ImageWithFallback src={src} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    {idx === 3 && images.length > 4 && (
+                      <div className="absolute inset-0 bg-brand-scrim/60 flex items-center justify-center text-white font-poppins font-semibold text-sm">
+                        +{images.length - 4} photos
+                      </div>
+                    )}
+                  </button>
+                ))}
               </div>
 
-              {/* Thumbnails strip — small, bottom-right on desktop only */}
+              {/* Mobile thumbnails */}
               {images.length > 1 && (
-                <div className="hidden md:flex gap-2 flex-shrink-0">
-                  {images.slice(0, 4).map((src, idx) => (
+                <div className="md:hidden mt-2 flex gap-2 overflow-x-auto no-scrollbar">
+                  {images.slice(0, 6).map((src, idx) => (
                     <button
                       key={idx}
                       onClick={() => setActiveImg(idx)}
-                      className={`relative w-16 h-16 lg:w-20 lg:h-20 rounded-xl overflow-hidden ring-2 transition-[transform,box-shadow,ring-color] ${
-                        activeImg === idx ? 'ring-brand-orange shadow-soft-md scale-105' : 'ring-white/40 hover:ring-white/80'
+                      className={`relative w-16 h-16 rounded-lg overflow-hidden ring-2 flex-shrink-0 ${
+                        activeImg === idx ? 'ring-brand-orange' : 'ring-transparent'
                       }`}
                     >
                       <ImageWithFallback src={src} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                      {idx === 3 && images.length > 4 && (
-                        <div className="absolute inset-0 bg-brand-scrim/70 flex items-center justify-center text-white font-poppins font-semibold text-xs">
-                          +{images.length - 4}
-                        </div>
-                      )}
                     </button>
                   ))}
                 </div>
               )}
             </div>
-          </div>
-        </div>
 
-        {/* Mobile thumbnails under hero (so they're reachable) */}
-        {images.length > 1 && (
-          <div className="md:hidden container-custom pt-3 overflow-x-auto no-scrollbar">
-            <div className="flex gap-2">
-              {images.slice(0, 6).map((src, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setActiveImg(idx)}
-                  className={`relative w-16 h-16 rounded-lg overflow-hidden ring-2 flex-shrink-0 ${
-                    activeImg === idx ? 'ring-brand-orange' : 'ring-transparent'
-                  }`}
-                >
-                  <ImageWithFallback src={src} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                </button>
-              ))}
+            {/* Price / quote card */}
+            <div className="lg:col-span-1">
+              <div className="rounded-2xl border border-brand-hairline bg-surface shadow-soft-sm p-5 h-full flex flex-col">
+                {priceNum > 0 ? (
+                  <>
+                    <div className="flex items-center gap-2">
+                      {strikeNum && strikeNum > priceNum && (
+                        <span className="text-sm text-brand-muted-ink line-through font-canva-sans">₹{strikeNum.toLocaleString('en-IN')}</span>
+                      )}
+                      {savings > 0 && (
+                        <span className="text-[11px] font-poppins font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 rounded px-2 py-0.5">
+                          SAVE {savings}%
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1 flex items-baseline gap-1.5">
+                      <span className="font-poppins font-bold text-2xl md:text-3xl text-brand-ink leading-none">₹{priceNum.toLocaleString('en-IN')}</span>
+                      <span className="text-xs text-brand-muted-ink font-canva-sans">/ adult</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="font-poppins font-bold text-xl text-brand-ink">Get a custom quote</div>
+                )}
+
+                <div className="mt-4 flex flex-col gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById('booking-name')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                    className="inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-brand-orange-hover text-white px-5 py-3 rounded-xl font-poppins font-semibold text-sm shadow-soft-md transition-colors"
+                  >
+                    Get quote
+                  </button>
+                  <a
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-5 py-3 rounded-xl font-poppins font-medium text-sm transition-colors"
+                  >
+                    <WhatsAppIcon className="w-4 h-4" /> WhatsApp us
+                  </a>
+                </div>
+
+                <div className="mt-3 flex items-center gap-1.5 text-[11px] text-brand-muted-ink font-canva-sans">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Reply within 30 min · No advance to enquire
+                </div>
+
+                {/* Benefits + live enquiries — anchored to the bottom so the card
+                    fills its height beside the gallery instead of leaving empty space. */}
+                <div className="mt-auto pt-4 border-t border-brand-hairline space-y-2">
+                  <div className="flex items-center gap-2 text-xs text-brand-ink font-canva-sans">
+                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> Free cancellation window
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-brand-ink font-canva-sans">
+                    <Hotel className="w-3.5 h-3.5 text-brand-orange shrink-0" /> Verified 4★+ hotels
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-brand-ink font-canva-sans">
+                    <Headphones className="w-3.5 h-3.5 text-brand-orange shrink-0" /> 24/7 on-ground support
+                  </div>
+                  {enquiriesToday > 0 && (
+                    <div className="flex items-center gap-1.5 pt-1 text-xs text-emerald-700 dark:text-emerald-300 font-poppins font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      {enquiriesToday} people enquired today
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-        )}
+        </div>
       </section>
 
-      {/* ---------- Quick-facts strip ---------- */}
-      <div className="container-custom mt-4 md:mt-6">
-        <div className="rounded-2xl border border-brand-hairline bg-surface shadow-soft-sm px-3 py-3 md:px-5 md:py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs md:text-sm font-canva-sans">
-          <QuickFact Icon={Calendar} label={nights && days ? `${nights}N / ${days}D` : (detail?.duration || '—')} />
-          {dayCount && <QuickFact Icon={MapPin} label={`${dayCount}-day itinerary`} />}
-          {hotelCount && <QuickFact Icon={Hotel} label={`${hotelCount}+ hotel options`} />}
-          <QuickFact Icon={ShieldCheck} label="Free cancellation window" />
-          <QuickFact Icon={Users} label="Family-friendly" />
-          <span className="ml-auto hidden md:inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-300 font-poppins font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            {enquiriesToday} people enquired today
-          </span>
-        </div>
-      </div>
+      {/* Quick-facts strip removed — its info (duration, family-friendly, free
+          cancellation, enquiries) now lives in the hero meta line and price card,
+          so the page goes straight from the gallery to the content sections. */}
 
       {/* ---------- Main 2-column grid ---------- */}
       <div className="container-custom mt-5 md:mt-6">
